@@ -2,7 +2,7 @@ import { enrichToolsForAgents } from "../../lib/agent-tool-profile";
 import { generateMcpLocally } from "../../lib/generate-mcp";
 import { normalizeEndpointMap, parseSpecText } from "../../lib/openapi";
 import { isJsonLikeMediaType } from "../../lib/openapiContent";
-import { generationValidationError, validateOpenApiSpec, type OpenApiSpec } from "../../lib/validators";
+import { generationValidationError, OpenApiDocumentSchema, validateOpenApiSpec, type OpenApiSpec } from "../../lib/validators";
 import type { McpTool, OpenApiEndpoint } from "../../lib/types";
 
 type Mode = "auto" | "static" | "dynamic";
@@ -27,10 +27,11 @@ function resolveObject(spec: OpenApiSpec, value: unknown, at: string) {
   return record(result);
 }
 
-function prepareSpec(text: string) {
+function prepareSpec(text: string, allowEmpty: boolean) {
   let spec: OpenApiSpec;
   try {
-    spec = validateOpenApiSpec(parseSpecText(text));
+    const input = parseSpecText(text);
+    spec = allowEmpty ? OpenApiDocumentSchema.parse(input) : validateOpenApiSpec(input);
   } catch (error) {
     throw new Error(`Invalid OpenAPI document. ${generationValidationError(error)}`);
   }
@@ -120,10 +121,10 @@ function asTool(tool: McpTool) {
   };
 }
 
-export function compile(text: string, requested: Mode) {
-  const { spec, warnings } = prepareSpec(text);
+export function compile(text: string, requested: Mode, { allowEmpty = false } = {}) {
+  const { spec, warnings } = prepareSpec(text, allowEmpty);
   const routes = normalizeEndpointMap(spec);
-  if (!routes.length) {
+  if (!routes.length && !allowEmpty) {
     throw new Error(["No enabled GET, POST, PUT, PATCH or DELETE operations found.", ...warnings].join(" "));
   }
   const mode = requested === "auto" ? (routes.length > 30 ? "dynamic" : "static") : requested;

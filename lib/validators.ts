@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { GeneratedMcpServer, McpTool } from "@/lib/types";
 
-export const OpenApiSpecSchema = z
+export const OpenApiDocumentSchema = z
   .object({
     openapi: z.string().optional(),
     swagger: z.string().optional(),
@@ -19,6 +19,11 @@ export const OpenApiSpecSchema = z
   .refine((spec) => Boolean(spec.openapi || spec.swagger), {
     message: "Spec must include an openapi or swagger version field.",
   })
+  .refine((spec) => Boolean(spec.paths), {
+    message: "Spec must include a paths object.",
+  });
+
+export const OpenApiSpecSchema = OpenApiDocumentSchema
   .refine((spec) => Boolean(spec.paths && Object.keys(spec.paths).length > 0), {
     message: "Spec must include at least one path.",
   });
