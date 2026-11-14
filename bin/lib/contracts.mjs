@@ -36,3 +36,27 @@ function expectation(value, label) {
     throw new Error(`${label} cannot assert a route for invalid arguments.`);
   }
 }
+
+function contract(value, index) {
+  const label = `cases[${index}]`;
+  object(value, label, ["name", "tool", "arguments", "expect"]);
+  for (const key of ["name", "tool"]) {
+    if (typeof value[key] !== "string" || !value[key].trim()) throw new Error(`${label}.${key} is required.`);
+  }
+  const args = value.arguments === undefined ? {} : value.arguments;
+  object(args, label + ".arguments");
+  expectation(value.expect, label + ".expect");
+  return { name: value.name.trim(), tool: value.tool, args, expect: value.expect };
+}
+
+export function parseSuite(input) {
+  object(input, "suite", ["cases"]);
+  if (!Array.isArray(input.cases) || !input.cases.length) throw new Error("Provide a nonempty cases array.");
+  const names = new Set();
+  return input.cases.map((value, index) => {
+    const row = contract(value, index);
+    if (names.has(row.name)) throw new Error(`Duplicate case name: ${row.name}`);
+    names.add(row.name);
+    return row;
+  });
+}
