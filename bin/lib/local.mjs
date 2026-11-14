@@ -19,7 +19,7 @@ export async function serverSource() {
 }
 
 // Load data only. Never run code from the directory supplied to --local.
-export async function createLocalRpc(dir) {
+export async function readManifest(dir) {
   const path = join(dir, "astrail.json");
   let manifest;
   try {
@@ -30,6 +30,11 @@ export async function createLocalRpc(dir) {
   if (manifest?.format !== "astrail-mcp-v1" || !Array.isArray(manifest.tools) || !Array.isArray(manifest.endpoints)) {
     throw new Error(`Invalid Astrail manifest in ${path}. Run astrail generate to rebuild it.`);
   }
+  return manifest;
+}
+
+export async function createLocalRpc(dir) {
+  const manifest = await readManifest(dir);
   return async (method, params) => {
     const { name, version, tools } = manifest;
     if (method === "initialize") return { result: { serverInfo: { name, version }, capabilities: { tools: {} } } };
