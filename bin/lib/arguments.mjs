@@ -1,4 +1,4 @@
-const callOptions = new Set(["endpoint", "api-key", "task-token", "args", "local"]);
+const callOptions = new Set(["endpoint", "api-key", "task-token", "args", "input", "input-file", "local"]);
 const valueOptions = new Set([...callOptions, "query", "execution-id", "workspace"]);
 
 export function reservedFlag(key) {
@@ -44,8 +44,14 @@ export function parseArguments(argv) {
     for (const key of Object.keys(options)) {
       if (!callOptions.has(key)) throw new Error(`Place --${key} after the tool name: astrail call TOOL --${key} VALUE.`);
     }
-    if (fields.size && options.args !== undefined) throw new Error("Choose either --args or tool flags.");
+    const sources = ["args", "input", "input-file"].filter((key) => Object.hasOwn(options, key));
+    if (sources.length + Number(fields.size > 0) > 1) {
+      throw new Error("Choose either --args, --input, --input-file or tool flags.");
+    }
     if (toolHelp || fields.size) return { options, positional, fields, toolHelp };
+  }
+  if (positional[0] !== "call" && (options.input !== undefined || options["input-file"] !== undefined)) {
+    throw new Error("--input and --input-file require a call command.");
   }
   return { options, positional };
 }

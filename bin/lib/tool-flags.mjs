@@ -49,14 +49,15 @@ function describe(tool) {
 
 export function callHelp(tool) {
   const { fields, blocked } = describe(tool);
-  const lines = [`Usage: astrail call ${tool.name} [--field VALUE ... | --args JSON]`, tool.description ?? ""];
+  const lines = [`Usage: astrail call ${tool.name} [--field VALUE ... | --args JSON | --input-file FILE]`, tool.description ?? ""];
   for (const { key, flag, type, nullable, required, property } of fields) {
     const label = blocked.has(flag) ? `${key} (via --args)` : `--${flag}`;
     const choices = property?.enum ? ` choices: ${JSON.stringify(property.enum)}` : "";
     lines.push(`  ${label} <${type}${nullable ? "|null" : ""}>${required ? " (required)" : ""}${choices} ${property?.description ?? ""}`.trimEnd());
   }
   lines.push("Use true or false for booleans and JSON for arrays and objects.",
-    "Use --args with a JSON object for the entire input, including any reserved or ambiguous fields.");
+    "Use --args with a JSON object for the entire input, including any reserved or ambiguous fields.",
+    "Read the whole object with --input-file PATH or pipe JSON with --input-file -.");
   return lines.join("\n") + "\n";
 }
 

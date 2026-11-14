@@ -8,6 +8,7 @@ import { join } from "node:path";
 import pkg from "../../package.json" with { type: "json" };
 import { parseArguments, validateEndpoint } from "./arguments.mjs";
 import { createMcpTransport } from "./mcp-transport.mjs";
+import { callInput } from "./call-input.mjs";
 import { createLocalRpc } from "./local.mjs";
 import { callHelp, findTool, listTools, toolArguments } from "./tool-flags.mjs";
 
@@ -260,8 +261,7 @@ async function main() {
       if (parsed.toolHelp) return process.stdout.write(stripVTControlCharacters(callHelp(tool)));
       args = toolArguments(tool, parsed.fields);
     } else {
-      try { args = JSON.parse(option("args", "{}")); } catch { throw new Error("--args must be valid JSON."); }
-      if (!args || typeof args !== "object" || Array.isArray(args)) throw new Error("--args must be a JSON object.");
+      args = await callInput(parsed.options);
     }
     return printResult((await rpc("tools/call", { name: subcommand, arguments: args })).result);
   }
