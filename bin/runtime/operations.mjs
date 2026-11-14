@@ -144,6 +144,30 @@ async function invoke(endpoint, args, signal) {
   }
 }
 
+// Describe the mapping even when the endpoint is blocked or needs approval.
+// The CLI uses this for local contract tests, independently of execution.
+export function previewTool({ tools, mode, endpoints }, name, args) {
+  const tool = tools.find((item) => item.name === name);
+  if (!tool) throw new Error("Unknown tool. Use tools/list to see available tools.");
+  validate(tool.inputSchema, args);
+  let endpoint;
+  if (mode === "static") {
+    endpoint = endpoints.find((item) => item.name === name);
+    if (!endpoint) throw new Error("Missing endpoint mapping. Regenerate the server.");
+  } else if (name === "list_api_endpoints") {
+    return { kind: "catalog", tool: name };
+  } else {
+    endpoint = lookup(endpoints, args.endpoint_id);
+    if (name === "get_api_endpoint_schema") return { kind: "catalog", tool: name, endpoint: endpoint.name };
+    if (name !== "invoke_api_endpoint") throw new Error("Unsupported catalog tool. Regenerate the server.");
+    validate(endpoint.inputSchema, args.arguments ?? {});
+  }
+  return {
+    kind: "operation", tool: name, endpoint: endpoint.name,
+    method: endpoint.method, path: endpoint.path, policy: endpoint.policy, requiresAuth: endpoint.requiresAuth,
+  };
+}
+
 export async function callTool({ tools, mode, endpoints }, params, signal) {
   try {
     const tool = tools.find((item) => item.name === params.name);
