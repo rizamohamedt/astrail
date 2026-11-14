@@ -1,5 +1,7 @@
 import { validateToolInput } from "../../lib/runtime/tool-input-validation.ts";
 
+export { validateToolInput };
+
 const approved = new Set((process.env.ASTRAIL_APPROVED_TOOLS ?? "").split(",").map((name) => name.trim()).filter(Boolean));
 const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 
