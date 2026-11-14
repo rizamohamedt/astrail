@@ -9,7 +9,7 @@ import pkg from "../../package.json" with { type: "json" };
 import { parseArguments, validateEndpoint } from "./arguments.mjs";
 import { createMcpTransport } from "./mcp-transport.mjs";
 import { callInput } from "./call-input.mjs";
-import { createLocalRpc } from "./local.mjs";
+import { createLocalRpc, loadRuntime, readManifest } from "./local.mjs";
 import { callHelp, findTool, listTools, toolArguments } from "./tool-flags.mjs";
 
 let parsed;
@@ -256,12 +256,25 @@ async function main() {
     if (!subcommand) throw new Error("Tool name is required.");
     if (name !== undefined) throw new Error("Use call TOOL followed by --field value or --args JSON.");
     let args;
-    if (parsed.toolHelp || parsed.fields?.size) {
-      const tool = findTool(await listTools(rpc), subcommand);
+    let tool;
+    if (parsed.toolHelp || parsed.fields?.size || (option("dry-run") && !local)) {
+      tool = findTool(await listTools(rpc), subcommand);
       if (parsed.toolHelp) return process.stdout.write(stripVTControlCharacters(callHelp(tool)));
+    }
+    if (parsed.fields?.size) {
       args = toolArguments(tool, parsed.fields);
     } else {
       args = await callInput(parsed.options);
+    }
+    if (option("dry-run")) {
+      const { previewTool, validateToolInput } = await loadRuntime("operations");
+      if (local) {
+        const preview = previewTool(await readManifest(local), subcommand, args);
+        return print({ executed: false, ...preview });
+      }
+      const checked = validateToolInput(tool.inputSchema, args);
+      if (!checked.ok) throw new Error(checked.summary);
+      return print({ executed: false, kind: "hosted", tool: subcommand });
     }
     return printResult((await rpc("tools/call", { name: subcommand, arguments: args })).result);
   }

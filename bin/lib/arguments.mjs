@@ -2,7 +2,7 @@ const callOptions = new Set(["endpoint", "api-key", "task-token", "args", "input
 const valueOptions = new Set([...callOptions, "query", "execution-id", "workspace"]);
 
 export function reservedFlag(key) {
-  return callOptions.has(key) || key === "help" || key === "version";
+  return callOptions.has(key) || key === "help" || key === "version" || key === "dry-run";
 }
 
 export function parseArguments(argv) {
@@ -22,6 +22,11 @@ export function parseArguments(argv) {
       toolHelp = true;
       continue;
     }
+    if (value === "--dry-run" && calling) {
+      if (options["dry-run"]) throw new Error("--dry-run must be specified only once.");
+      options["dry-run"] = true;
+      continue;
+    }
     if (value === "--json" && positional[0] === "tools") {
       options.json = true;
       continue;
@@ -32,6 +37,7 @@ export function parseArguments(argv) {
     }
     const equals = value.indexOf("=");
     const key = value.slice(2, equals === -1 ? undefined : equals);
+    if (calling && key === "dry-run") throw new Error("--dry-run does not accept a value.");
     const field = calling && !reservedFlag(key);
     if (!field && !valueOptions.has(key)) throw new Error(`Unknown option: --${key}`);
     const next = equals === -1 ? argv[++index] : value.slice(equals + 1);
@@ -42,7 +48,7 @@ export function parseArguments(argv) {
   }
   if (positional[0] === "call") {
     for (const key of Object.keys(options)) {
-      if (!callOptions.has(key)) throw new Error(`Place --${key} after the tool name: astrail call TOOL --${key} VALUE.`);
+      if (!callOptions.has(key) && key !== "dry-run") throw new Error(`Place --${key} after the tool name: astrail call TOOL --${key} VALUE.`);
     }
     const sources = ["args", "input", "input-file"].filter((key) => Object.hasOwn(options, key));
     if (sources.length + Number(fields.size > 0) > 1) {
