@@ -8,7 +8,11 @@ const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 function validate(schema, args) {
   // Only declared top-level arguments have a mapping. Nested JSON keeps its own schema.
   const result = validateToolInput({ ...schema, additionalProperties: false }, args);
-  if (!result.ok) throw new Error(`Invalid arguments. ${result.summary}`);
+  if (!result.ok) {
+    const error = new Error(`Invalid arguments. ${result.summary}`);
+    error.code = "INVALID_ARGUMENTS";
+    throw error;
+  }
 }
 
 function catalogItem(endpoint) {

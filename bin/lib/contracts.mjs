@@ -77,7 +77,7 @@ function evaluate(row, manifest, preview) {
   try {
     actual = preview(manifest, tool, args);
   } catch (error) {
-    if (error.message.startsWith("Invalid arguments.")) {
+    if (error.code === "INVALID_ARGUMENTS") {
       return expect.valid === false ? [] : [`${name} failed input validation.`];
     }
     return [error.message];
