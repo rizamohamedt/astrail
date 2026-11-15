@@ -111,3 +111,21 @@ export function textReport(report) {
   rows.push(`${report.passed} passed, ${report.failed} failed, ${report.skipped} skipped`);
   return rows.map(text => stripVTControlCharacters(text).replace(/[\r\n]/g, " ")).join("\n") + "\n";
 }
+
+function xml(value) {
+  return value.toWellFormed().replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, "")
+    .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+export function junitReport(report) {
+  const rows = report.results.map(({ name, tool, failures, status }) => {
+    const outcome = status === "skipped" ? "<skipped/>" : status === "passed" ? ""
+      : `<failure message="${xml(failures[0])}">${xml(failures.join("\n"))}</failure>`;
+    return `  <testcase classname="${xml(tool)}" name="${xml(name)}">${outcome}</testcase>`;
+  });
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    `<testsuite name="astrail" tests="${report.total}" failures="${report.failed}" skipped="${report.skipped}">`,
+    ...rows, "</testsuite>", "",
+  ].join("\n");
+}
