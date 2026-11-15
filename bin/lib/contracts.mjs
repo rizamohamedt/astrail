@@ -60,3 +60,12 @@ export function parseSuite(input) {
     return row;
   });
 }
+
+export function selectCases(cases, filter) {
+  if (filter === undefined) return cases;
+  if (!filter.trim()) throw new Error("Provide a name or tool with --filter.");
+  const match = filter.trim().toLowerCase();
+  const selected = cases.filter(row => [row.tool, row.name].some(text => text.toLowerCase().includes(match)));
+  if (!selected.length) throw new Error("No matching contract tests.");
+  return selected;
+}
