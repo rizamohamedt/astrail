@@ -151,3 +151,26 @@ export function testOptions(args) {
   if (positionals.length !== 1 || !positionals[0]) throw new Error("Provide one contract suite file or - for stdin.");
   return { ...values, file: positionals[0] };
 }
+
+export async function runTest(args) {
+  const opts = testOptions(args);
+  if (opts.help) {
+    return process.stdout.write(`Usage: astrail test SUITE.json [--local DIR] [--filter TEXT] [--fail-fast] [--json | --junit]
+Check argument validation, route mapping and policy without sending any HTTP requests.
+The default directory is astrail-mcp. Use - for a suite on stdin.
+
+Example suite
+{"cases":[{"name":"read notes","tool":"notes_list_notes","expect":{"method":"GET","policy":"allow"}}]}
+
+Pass "arguments" as a JSON object and assert valid, kind, endpoint, path, method, policy or requiresAuth.
+Use {"valid":false} to expect invalid arguments. A missing tool always fails.
+`);
+  }
+  const suite = parseSuite(await callInput({ "input-file": opts.file }));
+  const selected = selectCases(suite, opts.filter);
+  const manifest = await readManifest(opts.local);
+  const { previewTool } = await loadRuntime("operations");
+  const report = checkCases(selected, manifest, previewTool, opts["fail-fast"]);
+  process.stdout.write(opts.json ? JSON.stringify(report, null, 2) + "\n" : opts.junit ? junitReport(report) : textReport(report));
+  if (report.failed) process.exitCode = 1;
+}
