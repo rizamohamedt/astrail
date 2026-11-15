@@ -69,3 +69,36 @@ export function selectCases(cases, filter) {
   if (!selected.length) throw new Error("No matching contract tests.");
   return selected;
 }
+
+function evaluate(row, manifest, preview) {
+  const { name, tool, args, expect } = row;
+  if (!manifest.tools.some(item => item.name === tool)) return [`Tool ${tool} is missing.`];
+  let actual;
+  try {
+    actual = preview(manifest, tool, args);
+  } catch (error) {
+    if (error.message.startsWith("Invalid arguments.")) {
+      return expect.valid === false ? [] : [`${name} failed input validation.`];
+    }
+    return [error.message];
+  }
+  if (expect.valid === false) return ["Expected input validation to fail."];
+  return Object.entries(expect).flatMap(([key, value]) =>
+    key === "valid" || actual[key] === value ? [] : [`${key}: expected ${value}, received ${actual[key] ?? "(absent)"}`]);
+}
+
+export function checkCases(cases, manifest, preview, failFast = false) {
+  const results = [];
+  let failed = 0;
+  for (const row of cases) {
+    if (failFast && failed) {
+      results.push({ name: row.name, tool: row.tool, status: "skipped", failures: [] });
+      continue;
+    }
+    const failures = evaluate(row, manifest, preview);
+    if (failures.length) failed++;
+    results.push({ name: row.name, tool: row.tool, status: failures.length ? "failed" : "passed", failures });
+  }
+  const skipped = results.filter(row => row.status === "skipped").length;
+  return { total: results.length, passed: results.length - skipped - failed, failed, skipped, results };
+}
