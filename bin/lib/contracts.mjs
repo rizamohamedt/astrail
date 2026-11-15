@@ -102,3 +102,12 @@ export function checkCases(cases, manifest, preview, failFast = false) {
   const skipped = results.filter(row => row.status === "skipped").length;
   return { total: results.length, passed: results.length - skipped - failed, failed, skipped, results };
 }
+
+export function textReport(report) {
+  const rows = report.results.flatMap(row => [
+    `${row.status.padEnd(7)}  ${row.name} (${row.tool})`,
+    ...row.failures.map(reason => "         " + reason),
+  ]);
+  rows.push(`${report.passed} passed, ${report.failed} failed, ${report.skipped} skipped`);
+  return rows.map(text => stripVTControlCharacters(text).replace(/[\r\n]/g, " ")).join("\n") + "\n";
+}
