@@ -129,3 +129,25 @@ export function junitReport(report) {
     ...rows, "</testsuite>", "",
   ].join("\n");
 }
+
+export function testOptions(args) {
+  const { positionals, values, tokens } = parseArgs({
+    args, allowPositionals: true, tokens: true,
+    options: {
+      local: { type: "string", default: "astrail-mcp" }, filter: { type: "string" },
+      json: { type: "boolean" }, junit: { type: "boolean" }, "fail-fast": { type: "boolean" },
+      help: { type: "boolean", short: "h" },
+    },
+  });
+  if (values.help) return { help: true };
+  const seen = new Set();
+  for (const token of tokens) {
+    if (token.kind !== "option") continue;
+    if (seen.has(token.name)) throw new Error(`Specify --${token.name} only once.`);
+    seen.add(token.name);
+  }
+  if (values.json && values.junit) throw new Error("Choose either --json or --junit.");
+  if (!values.local.trim()) throw new Error("Specify a directory after --local.");
+  if (positionals.length !== 1 || !positionals[0]) throw new Error("Provide one contract suite file or - for stdin.");
+  return { ...values, file: positionals[0] };
+}
