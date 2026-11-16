@@ -1,6 +1,7 @@
 import { lstat } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
 import pkg from "../../package.json" with { type: "json" };
+import { validateEndpoint } from "./arguments.mjs";
 import { projectArgs } from "./init-files.mjs";
 import { readManifest, readProjectJson } from "./doctor-project.mjs";
 
@@ -8,7 +9,7 @@ const help = `Check the CLI and a generated project offline.
 
   astrail doctor [--local DIR] [--strict] [--json]
 
-Without --local, check ./astrail-mcp if present.
+Without --local, check ./astrail-mcp and ASTRAIL_MCP_ENDPOINT if present.
 No server is started. No URLs or credentials are printed.
 --strict returns exit code 1 for warnings as well as failures.
 `;
@@ -24,6 +25,15 @@ function runtimeCheck() {
     return { id: "node", status: "fail", detail: "Enable native fetch and AbortSignal.any in Node.js." };
   }
   return { id: "node", status: "pass", detail: `Node.js ${process.versions.node}, Astrail ${pkg.version}.` };
+}
+
+function hostedCheck() {
+  try {
+    validateEndpoint(process.env.ASTRAIL_MCP_ENDPOINT);
+    return { id: "hosted", status: "pass", detail: "ASTRAIL_MCP_ENDPOINT has a valid URL format." };
+  } catch {
+    return { id: "hosted", status: "fail", detail: "Correct ASTRAIL_MCP_ENDPOINT or unset it to use the saved endpoint." };
+  }
 }
 
 async function serverCheck(dir) {
@@ -82,6 +92,7 @@ export async function runDoctor(args) {
   });
   if (showHelp) return process.stdout.write(help);
   const checks = [runtimeCheck()];
+  if (!local && process.env.ASTRAIL_MCP_ENDPOINT) checks.push(hostedCheck());
   checks.push(...await projectChecks(local));
   const ok = !checks.some(({ status }) => status === "fail" || (strict && status === "warn"));
   const lines = checks.map(({ id, status, detail }) => `${status.toUpperCase().padEnd(5)} ${id.padEnd(12)} ${detail}`);
