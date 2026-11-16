@@ -19,13 +19,38 @@ export async function readProjectJson(dir, filename) {
   }
 }
 
+function record(value) {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value));
+}
+
+function validSchema(schema) {
+  if (!record(schema) || schema.type !== "object") return false;
+  if (schema.properties !== undefined && !record(schema.properties)) return false;
+  if (schema.required === undefined) return true;
+  return Array.isArray(schema.required) && schema.required.every((key) =>
+    typeof key === "string" && Object.hasOwn(schema.properties ?? {}, key)
+  );
+}
+
+function validEntries(entries) {
+  if (!Array.isArray(entries) || !entries.length) return false;
+  const names = new Set();
+  for (const entry of entries) {
+    if (typeof entry?.name !== "string" || !/^[a-zA-Z0-9_.-]+$/.test(entry.name)) return false;
+    if (entry.description !== undefined && typeof entry.description !== "string") return false;
+    if (!validSchema(entry.inputSchema) || names.has(entry.name)) return false;
+    names.add(entry.name);
+  }
+  return true;
+}
+
 export async function readManifest(dir) {
   const data = await readProjectJson(dir, "astrail.json");
   if (data?.format !== "astrail-mcp-v1" || typeof data.name !== "string" || !data.name.trim()
     || typeof data.version !== "string" || !data.version.trim()) {
     throw new Error("Unrecognized astrail.json. Run astrail generate to create a local project.");
   }
-  if (!Array.isArray(data.tools) || !Array.isArray(data.endpoints)) {
+  if (!validEntries(data.tools) || !validEntries(data.endpoints)) {
     throw new Error("Invalid tools or endpoints in astrail.json. Check names, input schemas and policies.");
   }
   return data;
