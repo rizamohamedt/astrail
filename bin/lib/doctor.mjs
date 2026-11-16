@@ -1,8 +1,8 @@
 import { lstat } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { isAbsolute, join, resolve } from "node:path";
 import pkg from "../../package.json" with { type: "json" };
 import { projectArgs } from "./init-files.mjs";
-import { readManifest } from "./doctor-project.mjs";
+import { readManifest, readProjectJson } from "./doctor-project.mjs";
 
 const help = `Check the CLI and a generated project offline.
 
@@ -33,6 +33,28 @@ async function serverCheck(dir) {
     : { id: "server", status: "fail", detail: "Missing or empty server.cjs. Restore it with astrail generate." };
 }
 
+async function clientCheck(dir) {
+  let config;
+  try {
+    config = await readProjectJson(dir, "mcp.json");
+  } catch (error) {
+    return { id: "client", status: "fail", detail: error.message };
+  }
+  const entries = config?.mcpServers;
+  if (entries && typeof entries === "object" && !Array.isArray(entries)
+    && Object.values(entries).some((entry) =>
+      entry?.command === "node" && Array.isArray(entry.args) && entry.args.length === 1
+      && typeof entry.args[0] === "string" && isAbsolute(entry.args[0])
+      && resolve(entry.args[0]) === join(dir, "server.cjs")
+    )) {
+    return { id: "client", status: "pass", detail: "mcp.json points to this server." };
+  }
+  return {
+    id: "client", status: "fail",
+    detail: "mcp.json must launch node with the absolute path to this server.cjs. Back up edits before regenerating with --force.",
+  };
+}
+
 async function projectChecks(local) {
   const dir = resolve(local ?? "astrail-mcp");
   try {
@@ -50,7 +72,7 @@ async function projectChecks(local) {
   } catch (error) {
     checks.push({ id: "manifest", status: "fail", detail: error.message });
   }
-  checks.push(await serverCheck(dir));
+  checks.push(await serverCheck(dir), await clientCheck(dir));
   return checks;
 }
 
