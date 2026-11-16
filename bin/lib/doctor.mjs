@@ -88,6 +88,17 @@ function baseCheck(endpoints) {
     : { id: "base", status: "pass", detail: "Every operation has an absolute server URL." };
 }
 
+function approvalCheck(endpoints) {
+  const enabled = new Set((process.env.ASTRAIL_APPROVED_TOOLS ?? "").split(",").map((name) => name.trim()).filter(Boolean));
+  const eligible = new Set(endpoints.filter((entry) =>
+    !entry.requiresAuth && entry.policy !== "block" && (entry.method !== "GET" || entry.policy === "approval")
+  ).map((entry) => entry.name));
+  const unused = [...enabled].filter((name) => !eligible.has(name)).length;
+  return unused
+    ? { id: "approvals", status: "warn", detail: `Review ${count(unused, "unused name")} in ASTRAIL_APPROVED_TOOLS. Check the endpoint IDs.` }
+    : { id: "approvals", status: "pass", detail: `${enabled.size} of ${count(eligible.size, "eligible operation")} preapproved.` };
+}
+
 async function projectChecks(local) {
   const dir = resolve(local ?? "astrail-mcp");
   try {
@@ -102,7 +113,7 @@ async function projectChecks(local) {
   try {
     const { mode, tools, endpoints } = await readManifest(dir);
     checks.push({ id: "manifest", status: "pass", detail: `${mode} mode · tools ${tools.length} · operations ${endpoints.length}` });
-    checks.push(baseCheck(endpoints));
+    checks.push(baseCheck(endpoints), approvalCheck(endpoints));
   } catch (error) {
     checks.push({ id: "manifest", status: "fail", detail: error.message });
   }
