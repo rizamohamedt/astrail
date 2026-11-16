@@ -1,0 +1,60 @@
+import { lstat } from "node:fs/promises";
+import { resolve } from "node:path";
+import pkg from "../../package.json" with { type: "json" };
+import { projectArgs } from "./init-files.mjs";
+import { readManifest } from "./doctor-project.mjs";
+
+const help = `Check the CLI and a generated project offline.
+
+  astrail doctor [--local DIR] [--strict] [--json]
+
+Without --local, check ./astrail-mcp if present.
+No server is started. No URLs or credentials are printed.
+--strict returns exit code 1 for warnings as well as failures.
+`;
+
+function runtimeCheck() {
+  const floor = pkg.engines.node.replace(/^>=/, "").split(".").map(Number);
+  const current = process.versions.node.split(".").map(Number);
+  const diff = floor.findIndex((value, i) => value !== current[i]);
+  if (diff >= 0 && current[diff] < floor[diff]) {
+    return { id: "node", status: "fail", detail: `Install Node.js ${pkg.engines.node}.` };
+  }
+  if (typeof fetch !== "function" || typeof AbortSignal.any !== "function") {
+    return { id: "node", status: "fail", detail: "Enable native fetch and AbortSignal.any in Node.js." };
+  }
+  return { id: "node", status: "pass", detail: `Node.js ${process.versions.node}, Astrail ${pkg.version}.` };
+}
+
+async function projectChecks(local) {
+  const dir = resolve(local ?? "astrail-mcp");
+  try {
+    if (!(await lstat(dir)).isDirectory()) throw new Error();
+  } catch (error) {
+    if (local === undefined && error.code === "ENOENT") {
+      return [{ id: "project", status: "skip", detail: "No astrail-mcp directory. Use --local DIR or run astrail generate." }];
+    }
+    return [{ id: "project", status: "fail", detail: "Expected a generated directory. Check --local or run astrail generate." }];
+  }
+  const checks = [];
+  try {
+    const { mode, tools, endpoints } = await readManifest(dir);
+    checks.push({ id: "manifest", status: "pass", detail: `${mode} mode · tools ${tools.length} · operations ${endpoints.length}` });
+  } catch (error) {
+    checks.push({ id: "manifest", status: "fail", detail: error.message });
+  }
+  return checks;
+}
+
+export async function runDoctor(args) {
+  const { help: showHelp, local, strict = false, json } = projectArgs("doctor", args, {
+    local: { type: "string" }, strict: { type: "boolean" },
+  });
+  if (showHelp) return process.stdout.write(help);
+  const checks = [runtimeCheck()];
+  checks.push(...await projectChecks(local));
+  const ok = !checks.some(({ status }) => status === "fail" || (strict && status === "warn"));
+  const lines = checks.map(({ id, status, detail }) => `${status.toUpperCase().padEnd(5)} ${id.padEnd(12)} ${detail}`);
+  process.stdout.write((json ? JSON.stringify({ ok, strict, checks }, null, 2) : lines.join("\n")) + "\n");
+  if (!ok) process.exitCode = 1;
+}
