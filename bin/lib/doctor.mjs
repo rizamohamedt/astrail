@@ -65,6 +65,29 @@ async function clientCheck(dir) {
   };
 }
 
+function validBase(value) {
+  if (typeof value !== "string" || /[{}]/.test(value) || !URL.canParse(value)) return false;
+  const url = new URL(value);
+  return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password && !url.search && !url.hash;
+}
+
+function count(n, noun) {
+  return `${n} ${noun}${n === 1 ? "" : "s"}`;
+}
+
+function baseCheck(endpoints) {
+  const override = process.env.ASTRAIL_API_BASE_URL;
+  if (override !== undefined) {
+    return validBase(override)
+      ? { id: "base", status: "pass", detail: "ASTRAIL_API_BASE_URL overrides all server URLs." }
+      : { id: "base", status: "fail", detail: "Set ASTRAIL_API_BASE_URL to a plain HTTP(S) base URL." };
+  }
+  const missing = endpoints.filter((entry) => !validBase(entry.baseUrl)).length;
+  return missing
+    ? { id: "base", status: "warn", detail: `Set ASTRAIL_API_BASE_URL for ${count(missing, "operation")} without a valid server URL.` }
+    : { id: "base", status: "pass", detail: "Every operation has an absolute server URL." };
+}
+
 async function projectChecks(local) {
   const dir = resolve(local ?? "astrail-mcp");
   try {
@@ -79,6 +102,7 @@ async function projectChecks(local) {
   try {
     const { mode, tools, endpoints } = await readManifest(dir);
     checks.push({ id: "manifest", status: "pass", detail: `${mode} mode · tools ${tools.length} · operations ${endpoints.length}` });
+    checks.push(baseCheck(endpoints));
   } catch (error) {
     checks.push({ id: "manifest", status: "fail", detail: error.message });
   }
