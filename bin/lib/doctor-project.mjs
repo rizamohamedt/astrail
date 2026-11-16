@@ -44,13 +44,20 @@ function validEntries(entries) {
   return true;
 }
 
+function validRoute(endpoint) {
+  return ["GET", "POST", "PATCH", "PUT", "DELETE"].includes(endpoint.method)
+    && typeof endpoint.path === "string" && endpoint.path.startsWith("/")
+    && ["allow", "approval", "block"].includes(endpoint.policy)
+    && typeof endpoint.requiresAuth === "boolean";
+}
+
 export async function readManifest(dir) {
   const data = await readProjectJson(dir, "astrail.json");
   if (data?.format !== "astrail-mcp-v1" || typeof data.name !== "string" || !data.name.trim()
     || typeof data.version !== "string" || !data.version.trim()) {
     throw new Error("Unrecognized astrail.json. Run astrail generate to create a local project.");
   }
-  if (!validEntries(data.tools) || !validEntries(data.endpoints)) {
+  if (!validEntries(data.tools) || !validEntries(data.endpoints) || !data.endpoints.every(validRoute)) {
     throw new Error("Invalid tools or endpoints in astrail.json. Check names, input schemas and policies.");
   }
   return data;
