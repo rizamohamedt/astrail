@@ -99,6 +99,21 @@ function approvalCheck(endpoints) {
     : { id: "approvals", status: "pass", detail: `${enabled.size} of ${count(eligible.size, "eligible operation")} preapproved.` };
 }
 
+function endpointChecks(endpoints) {
+  const checks = [baseCheck(endpoints), approvalCheck(endpoints)];
+  const hosted = endpoints.filter((entry) => entry.requiresAuth).length;
+  if (hosted) checks.push({
+    id: "auth", status: "warn", detail: `Use a hosted deployment for ${count(hosted, "operation")} requiring credentials.`,
+  });
+  const unsupported = endpoints.filter(({ inputSchema }) =>
+    Object.values(inputSchema.properties ?? {}).some((field) => ["cookie", "header"].includes(field?.["x-astrail-in"]))
+  ).length;
+  if (unsupported) checks.push({
+    id: "parameters", status: "warn", detail: `Check ${count(unsupported, "operation")} with unsupported cookie or header inputs. Use path, query or body arguments locally.`,
+  });
+  return checks;
+}
+
 async function projectChecks(local) {
   const dir = resolve(local ?? "astrail-mcp");
   try {
@@ -113,7 +128,7 @@ async function projectChecks(local) {
   try {
     const { mode, tools, endpoints } = await readManifest(dir);
     checks.push({ id: "manifest", status: "pass", detail: `${mode} mode · tools ${tools.length} · operations ${endpoints.length}` });
-    checks.push(baseCheck(endpoints), approvalCheck(endpoints));
+    checks.push(...endpointChecks(endpoints));
   } catch (error) {
     checks.push({ id: "manifest", status: "fail", detail: error.message });
   }
