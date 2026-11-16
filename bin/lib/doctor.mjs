@@ -1,5 +1,5 @@
 import { lstat } from "node:fs/promises";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import pkg from "../../package.json" with { type: "json" };
 import { projectArgs } from "./init-files.mjs";
 import { readManifest } from "./doctor-project.mjs";
@@ -26,6 +26,13 @@ function runtimeCheck() {
   return { id: "node", status: "pass", detail: `Node.js ${process.versions.node}, Astrail ${pkg.version}.` };
 }
 
+async function serverCheck(dir) {
+  const file = await lstat(join(dir, "server.cjs")).catch(() => null);
+  return file?.isFile() && file.size > 0
+    ? { id: "server", status: "pass", detail: "Found server.cjs." }
+    : { id: "server", status: "fail", detail: "Missing or empty server.cjs. Restore it with astrail generate." };
+}
+
 async function projectChecks(local) {
   const dir = resolve(local ?? "astrail-mcp");
   try {
@@ -43,6 +50,7 @@ async function projectChecks(local) {
   } catch (error) {
     checks.push({ id: "manifest", status: "fail", detail: error.message });
   }
+  checks.push(await serverCheck(dir));
   return checks;
 }
 
