@@ -51,6 +51,21 @@ function validRoute(endpoint) {
     && typeof endpoint.requiresAuth === "boolean";
 }
 
+function matchingTools({ mode, tools, endpoints }) {
+  if (mode === "dynamic") {
+    const names = new Set(tools.map((tool) => tool.name));
+    return names.size === 3 && ["list_api_endpoints", "get_api_endpoint_schema", "invoke_api_endpoint"]
+      .every((name) => names.has(name));
+  }
+  if (mode !== "static" || tools.length !== endpoints.length) return false;
+  const schemas = new Map(endpoints.map(({ name, inputSchema }) => [name, inputSchema]));
+  return tools.every(({ name, inputSchema }) => {
+    const schema = schemas.get(name);
+    return schema && isDeepStrictEqual(schema.properties, inputSchema.properties)
+      && isDeepStrictEqual(schema.required, inputSchema.required);
+  });
+}
+
 export async function readManifest(dir) {
   const data = await readProjectJson(dir, "astrail.json");
   if (data?.format !== "astrail-mcp-v1" || typeof data.name !== "string" || !data.name.trim()
@@ -59,6 +74,9 @@ export async function readManifest(dir) {
   }
   if (!validEntries(data.tools) || !validEntries(data.endpoints) || !data.endpoints.every(validRoute)) {
     throw new Error("Invalid tools or endpoints in astrail.json. Check names, input schemas and policies.");
+  }
+  if (!matchingTools(data)) {
+    throw new Error("The tools do not match the endpoint map in astrail.json. Regenerate the project.");
   }
   return data;
 }
