@@ -78,3 +78,39 @@ export function formatInspection(report) {
   for (const warning of warnings) lines.push(`Warning  ${warning}`);
   return lines.join("\n");
 }
+
+function checkArguments(endpoint, report) {
+  const { inputSchema, path, method } = endpoint;
+  const required = new Set(inputSchema.required);
+  const placeholders = new Set(Array.from(path.matchAll(/\{([^{}]+)\}/g), (match) => match[1]));
+  for (const key of Object.keys(inputSchema.properties ?? {}).sort()) {
+    const field = inputSchema.properties[key];
+    const location = propertyPath("#", key);
+    const source = field["x-astrail-in"];
+    const wireName = field["x-astrail-name"] ?? key;
+    const unsupported = (message) => report(required.has(key) ? "error" : "warning", "unsupported_argument", message, location);
+    if (source === "path") {
+      if (!placeholders.delete(wireName)) {
+        report("error", "unused_path_parameter", `Remove the path parameter ${wireName} or add its placeholder to the route.`, location);
+      } else if (!required.has(key)) {
+        report("error", "optional_path_parameter", `Mark path parameter ${wireName} as required.`, location);
+      }
+      if (["object", "array"].includes(field.type)) unsupported("Use a scalar value for this path parameter.");
+    } else if (source === "header" || source === "cookie") {
+      unsupported(`The local runtime cannot send ${source} arguments. Omit this field or use a compatible deployment.`);
+    } else if (source === "query" && (field.type === "object" || field.items?.type === "object")) {
+      unsupported("Map query values to scalars or arrays of scalars.");
+    } else if (source === "body" && method === "GET") {
+      unsupported("Move GET input to path or query parameters. The local runtime cannot send a GET body.");
+    }
+    if (field["x-astrail-body-mode"] === "compact_object") {
+      report("warning", "compact_body", "This body is compacted. Verify the original nested fields against the spec.", location);
+    }
+    if (field["x-astrail-dropped-recursive-ref"] || field.description?.startsWith("Unresolved schema reference:")) {
+      report("warning", "incomplete_schema", "Provide a local, finite schema to validate this argument.", location);
+    }
+  }
+  for (const name of placeholders) {
+    report("error", "missing_path_parameter", `Declare a required path parameter for {${name}}.`);
+  }
+}
