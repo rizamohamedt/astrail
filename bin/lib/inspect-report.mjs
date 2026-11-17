@@ -53,3 +53,28 @@ export function inspectManifest({ manifest, warnings = [] }) {
     tools: tools.map((tool) => tool.name), endpoints, warnings,
   };
 }
+
+export function formatInspection(report) {
+  const { name, version, mode, summary, tools, endpoints, warnings } = report;
+  const { allow, approval, block } = summary.policies;
+  const lines = [
+    `${name} ${version} · ${mode} mode`,
+    `Operations  ${summary.operations} · MCP tools  ${summary.tools}`,
+    `Allowed  ${allow} · Approval required  ${approval} · Blocked  ${block}`,
+    `Authentication required  ${summary.requiresAuth} · Missing base URL  ${summary.missingBaseUrl}`,
+  ];
+  if (mode === "dynamic") lines.push(`Catalog tools  ${tools.join("  ")}`);
+  for (const endpoint of endpoints) {
+    const { location, tool, policy, requiresAuth, description } = endpoint;
+    lines.push("", `${location}  →  ${tool}  [${policy}${requiresAuth ? ", auth required" : ""}]`);
+    if (description) lines.push(`  ${description}`);
+    for (const arg of endpoint.arguments) {
+      const type = Array.isArray(arg.type) ? arg.type.join(" | ") : arg.type;
+      const source = [arg.in, arg.wireName === arg.name ? null : arg.wireName].filter(Boolean).join(" ");
+      const choices = arg.enum ? `  ${JSON.stringify(arg.enum)}` : "";
+      lines.push(`  ${arg.name}  ${type}  ${arg.required ? "required" : "optional"}  ${source}${choices}`.trimEnd());
+    }
+  }
+  for (const warning of warnings) lines.push(`Warning  ${warning}`);
+  return lines.join("\n");
+}
