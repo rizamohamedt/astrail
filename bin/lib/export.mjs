@@ -10,6 +10,7 @@ const help = `Export tool declarations or an operation reference from a generate
   markdown    Operation reference with policy and argument tables
   csv         One row per operation
   openai      Chat Completions function tools
+  anthropic   Messages tool definitions
 
 `;
 

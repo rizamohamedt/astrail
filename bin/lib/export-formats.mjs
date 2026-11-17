@@ -24,6 +24,12 @@ function openai(tools) {
   return functionTools(tools).map((definition) => ({ type: "function", function: definition }));
 }
 
+function anthropic(tools) {
+  return functionTools(tools).map(({ name, description, parameters }) => ({
+    name, description, input_schema: parameters,
+  }));
+}
+
 function catalog({ name, version, mode, tools, endpoints }) {
   return {
     name, version, mode,
@@ -93,4 +99,5 @@ export const formats = new Map([
   ["markdown", markdown],
   ["csv", csv],
   ["openai", ({ tools }) => openai(tools)],
+  ["anthropic", ({ tools }) => anthropic(tools)],
 ]);
