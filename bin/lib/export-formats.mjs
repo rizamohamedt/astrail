@@ -30,6 +30,13 @@ function anthropic(tools) {
   }));
 }
 
+function gemini(tools) {
+  const functionDeclarations = functionTools(tools).map(({ name, description, parameters }) => ({
+    name, description, parametersJsonSchema: parameters,
+  }));
+  return [{ functionDeclarations }];
+}
+
 function catalog({ name, version, mode, tools, endpoints }) {
   return {
     name, version, mode,
@@ -100,4 +107,5 @@ export const formats = new Map([
   ["csv", csv],
   ["openai", ({ tools }) => openai(tools)],
   ["anthropic", ({ tools }) => anthropic(tools)],
+  ["gemini", ({ tools }) => gemini(tools)],
 ]);

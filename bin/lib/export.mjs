@@ -11,6 +11,7 @@ const help = `Export tool declarations or an operation reference from a generate
   csv         One row per operation
   openai      Chat Completions function tools
   anthropic   Messages tool definitions
+  gemini      Tool array with function declarations
 
 `;
 
