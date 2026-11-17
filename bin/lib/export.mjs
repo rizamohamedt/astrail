@@ -9,6 +9,7 @@ const help = `Export tool declarations or an operation reference from a generate
   json        Exposed tools and operation schemas, without server URLs
   markdown    Operation reference with policy and argument tables
   csv         One row per operation
+  openai      Chat Completions function tools
 
 `;
 

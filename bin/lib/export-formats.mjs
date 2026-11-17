@@ -14,6 +14,16 @@ function publicSchema(schema) {
   }));
 }
 
+function functionTools(tools) {
+  return tools.map(({ name, description, inputSchema }) => ({
+    name, description: description ?? "", parameters: publicSchema(inputSchema),
+  }));
+}
+
+function openai(tools) {
+  return functionTools(tools).map((definition) => ({ type: "function", function: definition }));
+}
+
 function catalog({ name, version, mode, tools, endpoints }) {
   return {
     name, version, mode,
@@ -82,4 +92,5 @@ export const formats = new Map([
   ["json", catalog],
   ["markdown", markdown],
   ["csv", csv],
+  ["openai", ({ tools }) => openai(tools)],
 ]);
