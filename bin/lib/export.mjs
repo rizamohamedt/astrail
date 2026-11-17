@@ -7,6 +7,7 @@ const help = `Export tool declarations or an operation reference from a generate
   astrail export --local DIR --format FORMAT [--json]
 
   json        Exposed tools and operation schemas, without server URLs
+  csv         One row per operation
 
 `;
 
