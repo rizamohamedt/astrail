@@ -32,3 +32,31 @@ function compareChoices(before, after, report) {
     report("compatible", "enum_expanded", "Additional values are allowed.", previous, current);
   }
 }
+
+// Inclusive and exclusive bounds can be represented differently in OpenAPI 3.0 and 3.1.
+function bound(schema, side) {
+  const exclusive = schema[side === "minimum" ? "exclusiveMinimum" : "exclusiveMaximum"];
+  const value = schema[side];
+  if (typeof exclusive === "number" && (value === undefined || (side === "minimum" ? exclusive >= value : exclusive <= value))) {
+    return { value: exclusive, exclusive: true };
+  }
+  return value === undefined ? null : { value, exclusive: exclusive === true };
+}
+
+function compareBounds(before, after, report) {
+  for (const key of ["minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties"]) {
+    const numeric = key === "minimum" || key === "maximum";
+    const from = numeric ? bound(before, key) : before[key];
+    const to = numeric ? bound(after, key) : after[key];
+    if (isDeepStrictEqual(from, to)) continue;
+    const min = key.startsWith("min");
+    const previous = numeric ? from?.value : from;
+    const current = numeric ? to?.value : to;
+    const fallback = min ? (numeric ? -Infinity : 0) : Infinity;
+    const delta = ((current ?? fallback) - (previous ?? fallback)) * (min ? 1 : -1);
+    if (delta === 0 && !numeric) continue;
+    const tighter = delta === 0 ? to.exclusive : delta > 0;
+    report(tighter ? "breaking" : "compatible", tighter ? "bound_tightened" : "bound_relaxed",
+      `${key} ${tighter ? "tightened" : "relaxed"}.`, from, to);
+  }
+}
