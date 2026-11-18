@@ -133,3 +133,34 @@ function checkEndpoint(endpoint, report) {
   }
   checkArguments(endpoint, report);
 }
+
+export function lintManifest({ manifest, warnings = [] }) {
+  const findings = [];
+  const operationIds = new Map();
+  const routes = byRoute(manifest);
+  if (!routes.size) {
+    findings.push({ severity: "error", code: "empty_api", location: "#/paths", message: "Include at least one enabled operation supported by the local runtime." });
+  }
+  for (const [location, endpoint] of routes) {
+    const report = (severity, code, message, pointer = "") => {
+      findings.push({ severity, code, location: location + pointer, tool: endpoint.name, message });
+    };
+    const id = endpoint.operationId?.trim().toLowerCase();
+    if (id) {
+      if (operationIds.has(id)) {
+        report("error", "duplicate_operation_id", `Choose a unique operationId. ${endpoint.operationId} already identifies ${operationIds.get(id)}.`);
+      } else {
+        operationIds.set(id, location);
+      }
+    }
+    checkEndpoint(endpoint, report);
+  }
+  // The compiler emits one general warning per limitation as well as route-specific skip notices.
+  for (const message of warnings) {
+    if (!message.startsWith("Skipped ")) continue;
+    const location = message.match(/^Skipped (?:unsupported operation |disabled operation )?([A-Z]+ \/.+?)\.(?: |$)/)?.[1];
+    findings.push({ severity: "warning", code: "skipped_operation", location: location ?? "#/paths", message });
+  }
+  const errors = findings.filter((finding) => finding.severity === "error").length;
+  return { summary: { operations: routes.size, errors, warnings: findings.length - errors }, findings };
+}
