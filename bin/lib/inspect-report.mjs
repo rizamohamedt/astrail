@@ -164,3 +164,11 @@ export function lintManifest({ manifest, warnings = [] }) {
   const errors = findings.filter((finding) => finding.severity === "error").length;
   return { summary: { operations: routes.size, errors, warnings: findings.length - errors }, findings };
 }
+
+export function formatLint({ summary, findings }) {
+  const lines = [`Operations  ${summary.operations} · Errors  ${summary.errors} · Warnings  ${summary.warnings}`];
+  for (const item of findings) {
+    lines.push(`${item.severity.toUpperCase()}  ${item.location}  [${item.code}]\n  ${item.message}`);
+  }
+  return lines.join("\n");
+}
