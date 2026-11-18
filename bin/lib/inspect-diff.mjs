@@ -84,3 +84,14 @@ function compareRules(before, after, report) {
       openAfter ? "Extra fields are accepted." : "Remove undeclared fields from requests.", openBefore, openAfter);
   }
 }
+
+function compareMapping(before, after, report) {
+  for (const key of ["x-astrail-in", "x-astrail-name"]) {
+    if (before[key] !== after[key]) {
+      report("breaking", "mapping_changed", "This argument maps to a different part of the HTTP request.", before[key], after[key]);
+    }
+  }
+  if (!isDeepStrictEqual(before.default, after.default)) {
+    report("review", "default_changed", "Check clients that rely on the documented default.", before.default, after.default);
+  }
+}
