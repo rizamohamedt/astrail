@@ -129,3 +129,17 @@ function compareSchema(before, after, pointer, add) {
     }
   }
 }
+
+function compareAccess(before, after, add) {
+  const policyOrder = ["allow", "approval", "block"];
+  if (before.policy !== after.policy) {
+    const stricter = policyOrder.indexOf(after.policy) > policyOrder.indexOf(before.policy);
+    add(stricter ? "breaking" : "compatible", "policy_changed",
+      stricter ? "Existing calls may now require approval or be blocked." : "This operation has fewer restrictions.", before.policy, after.policy);
+  }
+  if (before.requiresAuth !== after.requiresAuth) {
+    add(after.requiresAuth ? "breaking" : "compatible", "auth_changed",
+      after.requiresAuth ? "Local calls now require a hosted runtime with credentials." : "Authentication is no longer required.",
+      before.requiresAuth, after.requiresAuth);
+  }
+}
