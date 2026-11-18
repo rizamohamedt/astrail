@@ -114,3 +114,22 @@ function checkArguments(endpoint, report) {
     report("error", "missing_path_parameter", `Declare a required path parameter for {${name}}.`);
   }
 }
+
+function checkEndpoint(endpoint, report) {
+  if (!endpoint.operationId?.trim()) {
+    report("warning", "missing_operation_id", "Set a stable operationId so edits to the summary do not rename the tool.");
+  }
+  if (!endpointText(endpoint).trim()) {
+    report("warning", "missing_description", "Add a summary or description that tells agents when to use this operation.");
+  }
+  if (!endpoint.baseUrl) {
+    report("warning", "missing_base_url", "Supply an absolute servers URL or set ASTRAIL_API_BASE_URL before calling this operation.");
+  }
+  if (endpoint.requiresAuth) {
+    report("warning", "requires_auth", "Use a hosted runtime with configured credentials for this operation.");
+  }
+  if (endpoint.bodyRequired && !Object.values(endpoint.inputSchema.properties ?? {}).some((field) => field["x-astrail-in"] === "body")) {
+    report("warning", "missing_body_schema", "Define a JSON schema for the required request body so agents can supply its fields.");
+  }
+  checkArguments(endpoint, report);
+}
