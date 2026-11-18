@@ -60,3 +60,27 @@ function compareBounds(before, after, report) {
       `${key} ${tighter ? "tightened" : "relaxed"}.`, from, to);
   }
 }
+
+function compareRules(before, after, report) {
+  for (const key of ["multipleOf", "pattern", "format", "uniqueItems", "anyOf", "oneOf"]) {
+    const previous = before[key];
+    const current = after[key];
+    if (isDeepStrictEqual(previous, current)) continue;
+    if (key === "uniqueItems" && !previous && !current) continue;
+    let severity = "review";
+    if (previous === undefined || current === true) severity = "breaking";
+    if (current === undefined || current === false) severity = "compatible";
+    if (key === "multipleOf" && previous > 0 && current > 0) {
+      const ratio = previous / current;
+      const divides = ratio >= 1 && Math.abs(ratio - Math.round(ratio)) <= Number.EPSILON * ratio;
+      severity = divides ? "compatible" : "breaking";
+    }
+    report(severity, "constraint_changed", `Check the ${key} constraint.`, previous, current);
+  }
+  const openBefore = before.additionalProperties !== false;
+  const openAfter = after.additionalProperties !== false;
+  if (openBefore !== openAfter) {
+    report(openAfter ? "compatible" : "breaking", "additional_properties_changed",
+      openAfter ? "Extra fields are accepted." : "Remove undeclared fields from requests.", openBefore, openAfter);
+  }
+}
