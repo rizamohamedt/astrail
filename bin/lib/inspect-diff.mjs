@@ -19,3 +19,16 @@ function compareTypes(before, after, report) {
     report("breaking", "type_changed", "Some previously accepted input types are no longer valid.", previous, current);
   }
 }
+
+function compareChoices(before, after, report) {
+  const choices = (schema) => Object.hasOwn(schema, "const") ? [schema.const] : schema.enum;
+  const previous = choices(before);
+  const current = choices(after);
+  if (!previous && !current) return;
+  const difference = (left, right) => left.filter((a) => !right.some((b) => isDeepStrictEqual(a, b)));
+  if (!previous || (current && difference(previous, current).length)) {
+    report("breaking", "enum_restricted", "Update callers to use the allowed values.", previous, current);
+  } else if (!current || difference(current, previous).length) {
+    report("compatible", "enum_expanded", "Additional values are allowed.", previous, current);
+  }
+}
