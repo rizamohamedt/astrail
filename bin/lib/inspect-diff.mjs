@@ -95,3 +95,37 @@ function compareMapping(before, after, report) {
     report("review", "default_changed", "Check clients that rely on the documented default.", before.default, after.default);
   }
 }
+
+function compareSchema(before, after, pointer, add) {
+  const report = (severity, code, message, from, to) => add(severity, code, message, from, to, pointer);
+  compareTypes(before, after, report);
+  compareChoices(before, after, report);
+  compareBounds(before, after, report);
+  compareRules(before, after, report);
+  compareMapping(before, after, report);
+  if (before.items || after.items) {
+    compareSchema(before.items ?? {}, after.items ?? {}, pointer + "/items", add);
+  }
+  const oldFields = before.properties ?? {};
+  const newFields = after.properties ?? {};
+  const requiredBefore = new Set(before.required);
+  const requiredAfter = new Set(after.required);
+  const keys = new Set([...Object.keys(oldFields), ...Object.keys(newFields), ...requiredBefore, ...requiredAfter]);
+  for (const key of [...keys].sort()) {
+    const location = propertyPath(pointer, key);
+    const wasRequired = requiredBefore.has(key);
+    const required = requiredAfter.has(key);
+    if (!Object.hasOwn(newFields, key) && Object.hasOwn(oldFields, key)) {
+      add("breaking", "argument_removed", `Stop sending ${key}.`, oldFields[key].type, undefined, location);
+    } else if (!Object.hasOwn(oldFields, key) && Object.hasOwn(newFields, key)) {
+      add(required ? "breaking" : "compatible", required ? "required_argument_added" : "optional_argument_added",
+        required ? `Supply the new required argument ${key}.` : `An optional argument ${key} is available.`, undefined, newFields[key].type, location);
+    } else {
+      if (wasRequired !== required) {
+        add(required ? "breaking" : "compatible", required ? "argument_required" : "argument_optional",
+          required ? `Always supply ${key}.` : `${key} may be omitted.`, wasRequired, required, location);
+      }
+      if (Object.hasOwn(oldFields, key)) compareSchema(oldFields[key], newFields[key], location, add);
+    }
+  }
+}
