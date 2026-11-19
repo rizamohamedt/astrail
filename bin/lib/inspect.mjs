@@ -83,3 +83,12 @@ async function compileDocument(compile, file, mode) {
     throw new Error(`${source} — ${error.message}`, { cause: error });
   }
 }
+
+export function shouldFail(command, summary, options) {
+  if (command === "lint") return summary.errors > 0 || (options.strict === true && summary.warnings > 0);
+  if (command === "diff") {
+    if (options["fail-on"] === "never") return false;
+    return options["fail-on"] === "any" ? summary.total > 0 : summary.breaking > 0;
+  }
+  return false;
+}
