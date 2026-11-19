@@ -26,3 +26,33 @@ Choose copilot for portable .mcp.json or vscode for editor-managed .vscode/mcp.j
 Use show for a copyable snippet, or check to detect missing or changed entries.
 Review server.cjs before letting the client start it.
 `;
+
+export function parseAgentArgs(args) {
+  const { values, positionals, tokens } = parseArgs({
+    args, allowPositionals: true, tokens: true,
+    options: {
+      client: { type: "string" }, local: { type: "string" }, name: { type: "string" },
+      "dry-run": { type: "boolean" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" },
+    },
+  });
+  if (values.help || !args.length) return { help: true };
+  const seen = new Set();
+  for (const token of tokens) {
+    if (token.kind !== "option") continue;
+    if (seen.has(token.name)) throw new Error(`Specify --${token.name} only once.`);
+    seen.add(token.name);
+  }
+  const [action] = positionals;
+  if (positionals.length !== 1 || !["setup", "show", "check", "remove"].includes(action)) {
+    throw new Error("Choose one agent action from setup, show, check or remove.");
+  }
+  if (!Object.hasOwn(clients, values.client)) throw new Error("Choose --client claude, copilot, cursor, vscode or codex.");
+  if (!values.local?.trim()) throw new Error("Provide a generated server directory with --local DIR.");
+  if (values.name !== undefined && !/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(values.name)) {
+    throw new Error("--name must start with a letter or digit. Use letters, digits, underscores and hyphens.");
+  }
+  if (values["dry-run"] && !["setup", "remove"].includes(action)) {
+    throw new Error("Use --dry-run with setup or remove.");
+  }
+  return { action, ...values };
+}
