@@ -143,3 +143,26 @@ function compareAccess(before, after, add) {
       before.requiresAuth, after.requiresAuth);
   }
 }
+
+function compareEndpoint(before, after, add) {
+  if (before.name !== after.name) {
+    add("breaking", "tool_renamed", "Update the tool name or catalog endpoint ID used by clients.", before.name, after.name);
+  }
+  if (before.operationId !== after.operationId) {
+    add(before.operationId ? "breaking" : "compatible", "operation_id_changed",
+      "Check callers that select this operation by ID.", before.operationId, after.operationId);
+  }
+  if (before.baseUrl !== after.baseUrl) {
+    add(after.baseUrl ? "review" : "breaking", "base_url_changed", "Check the request destination.", before.baseUrl, after.baseUrl);
+  }
+  if (endpointText(before) !== endpointText(after)) {
+    add("review", "description_changed", "The summary or description shown to agents changed.", endpointText(before), endpointText(after));
+  }
+  for (const key of ["bodyMode", "contentType", "bodyRequired"]) {
+    if (before[key] === after[key] || (!before[key] && !after[key])) continue;
+    const compatible = key === "bodyRequired" ? !after[key] : !before[key] && !after.bodyRequired;
+    add(compatible ? "compatible" : "breaking", "body_changed", `Request ${key} changed.`, before[key], after[key]);
+  }
+  compareAccess(before, after, add);
+  compareSchema(before.inputSchema, after.inputSchema, "#", add);
+}
