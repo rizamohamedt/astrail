@@ -62,3 +62,24 @@ export function diagnosticOptions(command, args) {
   }
   return { ...values, files: positionals };
 }
+
+async function readDocument(file) {
+  if (file !== "-") return readFile(file, "utf8");
+  if (process.stdin.isTTY) throw new Error("Pipe an OpenAPI document to stdin or supply a filename.");
+  process.stdin.setEncoding("utf8");
+  let text = "";
+  for await (const chunk of process.stdin) text += chunk;
+  return text;
+}
+
+async function compileDocument(compile, file, mode) {
+  try {
+    const text = await readDocument(file);
+    return compile(text, mode, { allowEmpty: true });
+  } catch (error) {
+    const source = file === "-" ? "stdin" : file;
+    if (error.code === "ENOENT") throw new Error(`Cannot find ${source}. Check the path or use - for stdin.`);
+    if (error.code === "EISDIR") throw new Error(`${source} is a directory. Pass a JSON or YAML file.`);
+    throw new Error(`${source} — ${error.message}`, { cause: error });
+  }
+}
