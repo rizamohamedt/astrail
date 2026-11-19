@@ -166,3 +166,31 @@ function compareEndpoint(before, after, add) {
   compareAccess(before, after, add);
   compareSchema(before.inputSchema, after.inputSchema, "#", add);
 }
+
+export function diffManifests(before, after) {
+  const changes = [];
+  const previous = byRoute(before);
+  const current = byRoute(after);
+  const addAt = (route, tool) => (severity, code, message, from, to, pointer = "") => {
+    changes.push({ severity, code, location: route + pointer, tool, message, before: from, after: to });
+  };
+  if (before.mode !== after.mode) {
+    addAt("#/mode")("breaking", "mode_changed", "The MCP interface changed. Pin --mode to keep the previous interface.", before.mode, after.mode);
+  }
+  const locations = new Set([...previous.keys(), ...current.keys()]);
+  for (const location of [...locations].sort()) {
+    const oldEndpoint = previous.get(location);
+    const newEndpoint = current.get(location);
+    const add = addAt(location, newEndpoint?.name ?? oldEndpoint.name);
+    if (!oldEndpoint) {
+      add("compatible", "endpoint_added", "An operation is available.", undefined, newEndpoint.name);
+    } else if (!newEndpoint) {
+      add("breaking", "endpoint_removed", "Migrate callers before removing this operation.", oldEndpoint.name);
+    } else {
+      compareEndpoint(oldEndpoint, newEndpoint, add);
+    }
+  }
+  const summary = { total: changes.length, breaking: 0, compatible: 0, review: 0 };
+  for (const change of changes) summary[change.severity]++;
+  return { summary, changes };
+}
