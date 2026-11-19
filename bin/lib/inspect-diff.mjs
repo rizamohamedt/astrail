@@ -194,3 +194,16 @@ export function diffManifests(before, after) {
   for (const change of changes) summary[change.severity]++;
   return { summary, changes };
 }
+
+export function formatDiff({ summary, changes }) {
+  if (!changes.length) return "No changes to the generated API contract.";
+  const lines = [`Changes  ${summary.total} · Breaking  ${summary.breaking} · Compatible  ${summary.compatible} · Review  ${summary.review}`];
+  const label = (value) => value === undefined ? "—" : JSON.stringify(value);
+  for (const change of changes) {
+    lines.push("", `${change.severity.toUpperCase()}  ${change.location}  [${change.code}]`);
+    if (change.tool) lines.push(`  Tool  ${change.tool}`);
+    lines.push(`  ${change.message}`);
+    if (change.before !== undefined || change.after !== undefined) lines.push(`  ${label(change.before)} → ${label(change.after)}`);
+  }
+  return lines.join("\n");
+}
