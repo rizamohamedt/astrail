@@ -92,3 +92,26 @@ export function shouldFail(command, summary, options) {
   }
   return false;
 }
+
+async function run(command, args, analyze, format) {
+  const options = diagnosticOptions(command, args);
+  if (options.help) return process.stdout.write(options.help);
+  const { compile } = await loadRuntime("compiler");
+  const documents = [];
+  for (const file of options.files) documents.push(await compileDocument(compile, file, options.mode));
+  const report = analyze(...documents);
+  process.stdout.write((options.json ? JSON.stringify(report, null, 2) : stripVTControlCharacters(format(report))) + "\n");
+  if (shouldFail(command, report.summary, options)) process.exitCode = 1;
+}
+
+export function runInspect(args) {
+  return run("inspect", args, inspectManifest, formatInspection);
+}
+
+export function runLint(args) {
+  return run("lint", args, lintManifest, formatLint);
+}
+
+export function runDiff(args) {
+  return run("diff", args, (before, after) => diffManifests(before.manifest, after.manifest), formatDiff);
+}
