@@ -57,3 +57,18 @@ function members(text, start) {
   }
   return result;
 }
+
+function addMember(text, start, entries, key, value) {
+  const last = [...entries.values()].at(-1);
+  const offset = last?.end ?? start + 1;
+  const indent = text.match(/\n([ \t]+)"/)?.[1] ?? "  ";
+  const newline = text.includes("\r\n") ? "\r\n" : "\n";
+  const lineIndent = index => text.slice(text.lastIndexOf("\n", index) + 1, index).match(/^[ \t]*/)[0];
+  const base = lineIndent(start);
+  const existing = last ? lineIndent(last.start) : "";
+  const pad = existing.length > base.length ? existing : base + indent;
+  const formatted = JSON.stringify(value, null, indent).replaceAll("\n", () => newline + pad);
+  const prefix = last ? "," : "";
+  const suffix = text[offset] === "}" ? newline + base : "";
+  return text.slice(0, offset) + prefix + newline + pad + JSON.stringify(key) + ": " + formatted + suffix + text.slice(offset);
+}
