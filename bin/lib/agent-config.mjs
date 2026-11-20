@@ -26,3 +26,34 @@ function readJson(text, key) {
   }
   return config;
 }
+
+// JSON.parse has already checked the grammar. Locate direct properties only,
+// skipping nested collections and respecting punctuation inside quoted strings.
+function members(text, start) {
+  const tokens = /"(?:\\.|[^"\\])*"|[{}[\],:]|[^\s{}[\],:"]+/g;
+  tokens.lastIndex = start + 1;
+  const result = new Map();
+  let depth = 0;
+  let entry;
+  for (const token of text.matchAll(tokens)) {
+    const [value] = token;
+    if (!depth && value === "}") break;
+    if (!depth && value === ",") {
+      entry = undefined;
+      continue;
+    }
+    if (!entry) {
+      const name = JSON.parse(value);
+      if (result.has(name)) throw new Error("Duplicate JSON keys. Resolve them before editing the client configuration.");
+      entry = { start: token.index };
+      result.set(name, entry);
+      continue;
+    }
+    if (value === ":") continue;
+    entry.value ??= token.index;
+    entry.end = token.index + value.length;
+    if (value === "{" || value === "[") depth++;
+    if (value === "}" || value === "]") depth--;
+  }
+  return result;
+}
