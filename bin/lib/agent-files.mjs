@@ -68,3 +68,36 @@ export async function readConfig(path) {
   if (!Buffer.from(text).equals(bytes)) throw new Error(`Cannot edit ${path}. Expected UTF-8 text.`);
   return { text, mode: info.mode & 0o777 };
 }
+
+export async function saveConfig(path, previous, text) {
+  const parent = dirname(path);
+  if (!await inspect(parent, true)) await mkdir(parent, { mode: 0o700 });
+  const pending = path + ".astrail.tmp";
+  const mode = previous?.mode ?? 0o600;
+  let handle;
+  try {
+    handle = await open(pending, "wx", 0o600);
+  } catch (error) {
+    if (error.code === "EEXIST") throw new Error(`Another edit may be in progress. Check ${pending}.`);
+    throw error;
+  }
+  let renamed = false;
+  try {
+    try { await handle.writeFile(text); }
+    finally { await handle.close(); }
+    const actual = await readConfig(path);
+    if (actual?.text !== previous?.text || actual?.mode !== previous?.mode) {
+      throw new Error(`${path} changed during this edit. Review the change and try again.`);
+    }
+    await chmod(pending, mode);
+    if (previous) {
+      await rename(pending, path);
+      renamed = true;
+    } else {
+      // A hard link creates the destination only if another writer has not won.
+      await link(pending, path);
+    }
+  } finally {
+    if (!renamed) await unlink(pending);
+  }
+}
