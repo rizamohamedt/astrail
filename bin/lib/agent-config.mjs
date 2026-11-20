@@ -72,3 +72,12 @@ function addMember(text, start, entries, key, value) {
   const suffix = text[offset] === "}" ? newline + base : "";
   return text.slice(0, offset) + prefix + newline + pad + JSON.stringify(key) + ": " + formatted + suffix + text.slice(offset);
 }
+
+function removeMember(text, entries, name) {
+  const list = [...entries.values()];
+  const target = entries.get(name);
+  const index = list.indexOf(target);
+  const start = index > 0 ? list[index - 1].end : target.start;
+  const end = index === 0 && list.length > 1 ? list[1].start : target.end;
+  return text.slice(0, start) + text.slice(end);
+}
