@@ -37,3 +37,24 @@ async function localDirectory(root, local) {
   if (path.includes("${") || /[\p{Cc}]/u.test(path)) throw new Error("Choose a server path without control characters or variable substitutions.");
   return path;
 }
+
+export async function localServer(root, local, override) {
+  const dir = await localDirectory(root, local);
+  const server = join(dir, "server.cjs");
+  const manifest = join(dir, "astrail.json");
+  if (!(await inspect(server))?.size || !await inspect(manifest)) {
+    throw new Error(`Expected server.cjs and astrail.json in ${dir}. Run astrail generate first.`);
+  }
+  let data;
+  try { data = JSON.parse(await readFile(manifest, "utf8")); }
+  catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    throw new Error(`Invalid JSON in ${manifest}. Run astrail generate to rebuild it.`);
+  }
+  if (data?.format !== "astrail-mcp-v1" || typeof data.name !== "string" ||
+      !Array.isArray(data.tools) || !Array.isArray(data.endpoints)) {
+    throw new Error(`Invalid Astrail manifest at ${manifest}. Run astrail generate to rebuild it.`);
+  }
+  const slug = data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return { name: override ?? (slug || "astrail"), server };
+}
