@@ -58,3 +58,13 @@ export async function localServer(root, local, override) {
   const slug = data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return { name: override ?? (slug || "astrail"), server };
 }
+
+export async function readConfig(path) {
+  if (!await inspect(dirname(path), true)) return null;
+  const info = await inspect(path);
+  if (!info) return null;
+  const bytes = await readFile(path);
+  const text = bytes.toString("utf8");
+  if (!Buffer.from(text).equals(bytes)) throw new Error(`Cannot edit ${path}. Expected UTF-8 text.`);
+  return { text, mode: info.mode & 0o777 };
+}
