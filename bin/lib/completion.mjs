@@ -29,3 +29,12 @@ const choices = {
 };
 const paths = "--out --local --input-file";
 const topLevel = Object.keys(commands).join(" ") + " --version --help";
+
+function shellCases(variable, candidates, indent, suffix = "") {
+  const lines = [`${indent}case "$${variable}" in`];
+  for (const [key, values] of Object.entries(candidates)) {
+    lines.push(`${indent}  ${key}) candidates='${values}${suffix}' ;;`);
+  }
+  lines.push(indent + "esac");
+  return lines.join("\n");
+}
