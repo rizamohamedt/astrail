@@ -72,3 +72,22 @@ ${shellCases("previous", choices, "    ")}
 compdef _astrail astrail
 `;
 }
+
+function fish() {
+  const lines = [
+    `complete -c astrail -f -n __fish_use_subcommand -a '${Object.keys(commands).join(" ")}'`,
+    "complete -c astrail -l help",
+    "complete -c astrail -n __fish_use_subcommand -l version",
+  ];
+  for (const [command, values] of Object.entries(commands)) {
+    const base = `complete -c astrail -n '__fish_seen_subcommand_from ${command}'`;
+    for (const value of values.split(" ")) {
+      if (!value.startsWith("--")) lines.push(`${base} -f -a ${value}`);
+      else {
+        const options = choices[value] ? ` -x -a '${choices[value]}'` : paths.split(" ").includes(value) ? " -r -F" : "";
+        lines.push(`${base} -l ${value.slice(2)}${options}`);
+      }
+    }
+  }
+  return lines.join("\n") + "\n";
+}
