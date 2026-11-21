@@ -42,3 +42,11 @@ export function formatAgent(result) {
   if (status === "missing" && action === "check") output += "Run astrail agent setup with the same options.\n";
   return output;
 }
+
+export async function runAgent(args) {
+  const options = parseAgentArgs(args);
+  if (options.help) return process.stdout.write(agentHelp);
+  const result = await manageAgent(options, process.cwd());
+  process.stdout.write(options.json ? JSON.stringify(result, null, 2) + "\n" : stripVTControlCharacters(formatAgent(result)));
+  if (result.action === "check" && result.status !== "current") process.exitCode = 1;
+}
