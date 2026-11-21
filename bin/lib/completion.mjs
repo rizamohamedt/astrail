@@ -91,3 +91,17 @@ function fish() {
   }
   return lines.join("\n") + "\n";
 }
+
+export function completionScript(args) {
+  const [shell] = args;
+  if (!args.length || ["--help", "-h"].includes(shell)) {
+    return "Usage: astrail completion bash|zsh|fish\nPrint the completion script for your shell.\n";
+  }
+  const scripts = { bash, zsh, fish };
+  if (args.length !== 1 || !Object.hasOwn(scripts, shell)) throw new Error("Choose one shell from bash, zsh or fish.");
+  return scripts[shell]();
+}
+
+export function runCompletion(args) {
+  process.stdout.write(completionScript(args));
+}
