@@ -56,3 +56,19 @@ ${shellCases("previous", choices, "    ")}
 complete -o default -F _astrail astrail
 `;
 }
+
+function zsh() {
+  return `_astrail() {
+  local command="$words[2]" previous="$words[CURRENT-1]" candidates
+  if (( CURRENT == 2 )); then
+    candidates='${topLevel}'
+  else
+    case "$previous" in ${paths.split(" ").join("|")}) _files; return ;; esac
+${shellCases("command", commands, "    ", " --help")}
+${shellCases("previous", choices, "    ")}
+  fi
+  compadd -- \${=candidates} || _files
+}
+compdef _astrail astrail
+`;
+}
