@@ -81,3 +81,21 @@ function removeMember(text, entries, name) {
   const end = index === 0 && list.length > 1 ? list[1].start : target.end;
   return text.slice(0, start) + text.slice(end);
 }
+
+export function planConfig(text, client, name, snippet, remove) {
+  if (client === "codex") return planToml(text, snippet, remove);
+  if (!text.trim()) return { state: "missing", next: JSON.stringify(snippet, null, 2) + "\n" };
+  const { key } = clients[client];
+  const config = readJson(text, key);
+  const start = text.indexOf("{");
+  const root = members(text, start);
+  const collection = root.get(key);
+  if (!collection) return { state: "missing", next: addMember(text, start, root, key, snippet[key]) };
+  const servers = members(text, collection.value);
+  const entry = snippet[key][name];
+  if (!servers.has(name)) return { state: "missing", next: addMember(text, collection.value, servers, name, entry) };
+  if (!isDeepStrictEqual(config[key][name], entry)) return { state: "conflict" };
+  // Also reject duplicate keys inside a seemingly matching entry.
+  members(text, servers.get(name).value);
+  return { state: "current", next: remove ? removeMember(text, servers, name) : text };
+}
