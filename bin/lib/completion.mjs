@@ -38,3 +38,21 @@ function shellCases(variable, candidates, indent, suffix = "") {
   lines.push(indent + "esac");
   return lines.join("\n");
 }
+
+function bash() {
+  return `_astrail() {
+  local current="\${COMP_WORDS[COMP_CWORD]}" previous="\${COMP_WORDS[COMP_CWORD-1]}"
+  local command="\${COMP_WORDS[1]}" candidates item
+  COMPREPLY=()
+  if (( COMP_CWORD == 1 )); then
+    candidates='${topLevel}'
+  else
+    case "$previous" in ${paths.split(" ").join("|")}) return 0 ;; esac
+${shellCases("command", commands, "    ", " --help")}
+${shellCases("previous", choices, "    ")}
+  fi
+  while IFS= read -r item; do COMPREPLY+=("$item"); done < <(compgen -W "$candidates" -- "$current")
+}
+complete -o default -F _astrail astrail
+`;
+}
