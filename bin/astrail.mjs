@@ -2,7 +2,7 @@
 import { stripVTControlCharacters } from "node:util";
 import pkg from "../package.json" with { type: "json" };
 
-const [command, ...args] = process.argv.slice(2);
+const argv = process.argv.slice(2);
 const commands = {
   generate: async () => (await import("./lib/generate.mjs")).generate(args),
   init: async () => (await import("./lib/init.mjs")).runInit(args),
@@ -15,6 +15,10 @@ const commands = {
   agent: async () => (await import("./lib/agent.mjs")).runAgent(args),
   completion: async () => (await import("./lib/completion.mjs")).runCompletion(args),
 };
+
+const [command, ...args] = argv[0] === "help" && Object.hasOwn(commands, argv[1])
+  ? [argv[1], "--help"]
+  : argv;
 
 if (Object.hasOwn(commands, command)) {
   try {

@@ -62,6 +62,7 @@ Explore a generated server:
   astrail tools list --local astrail-mcp [--json]
   astrail call TOOL --local astrail-mcp --help
   astrail call TOOL --local astrail-mcp --field VALUE
+  astrail call TOOL --local astrail-mcp --input-file args.json --dry-run
 
 Use a hosted endpoint:
   astrail status --endpoint URL [--api-key KEY] [--task-token TOKEN]
@@ -76,7 +77,7 @@ Use a hosted endpoint:
   astrail workspace use NAME --endpoint URL --api-key KEY
 
 Environment: ASTRAIL_MCP_ENDPOINT, ASTRAIL_API_KEY, ASTRAIL_TASK_AUTHORIZATION
-Options: --help, --version
+Options: --help, --version, help COMMAND
 `);
 }
 
