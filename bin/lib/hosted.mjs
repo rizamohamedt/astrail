@@ -54,6 +54,7 @@ Generate locally:
   astrail diff BEFORE AFTER [--fail-on breaking|any|never]
   astrail doctor [--local DIR] [--strict]
   astrail test SUITE.json [--local DIR] [--json | --junit]
+  astrail export --local DIR --format json|markdown|csv|openai|anthropic|gemini
 
 Explore a generated server:
   astrail tools list --local astrail-mcp [--json]
