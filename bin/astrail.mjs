@@ -5,6 +5,7 @@ import pkg from "../package.json" with { type: "json" };
 const [command, ...args] = process.argv.slice(2);
 const commands = {
   generate: async () => (await import("./lib/generate.mjs")).generate(args),
+  init: async () => (await import("./lib/init.mjs")).runInit(args),
 };
 
 if (Object.hasOwn(commands, command)) {

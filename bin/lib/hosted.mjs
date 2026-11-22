@@ -48,6 +48,7 @@ function help() {
 Generate locally:
   astrail generate <openapi.json|yaml> [--out DIR] [--dry-run] [--json]
   astrail generate --help
+  astrail init [openapi.json|api.yaml]
 
 Explore a generated server:
   astrail tools list --local astrail-mcp [--json]
