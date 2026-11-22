@@ -9,3 +9,9 @@ import { callHelp } from "../../bin/lib/tool-flags.mjs";
 test("keep empty calls compatible with zero-argument tools", async () => {
   assert.deepEqual(await callInput({}), {});
 });
+
+test("preserve numeric strings and nested json in inline input", async () => {
+  const input = { id: "001", filters: [{ unread: false, limit: 20 }], cursor: null };
+  const { options } = parseArguments(["call", "search", "--input=" + JSON.stringify(input)]);
+  assert.deepEqual(await callInput(options), input);
+});
