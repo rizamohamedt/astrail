@@ -12,6 +12,8 @@ const commands = {
   doctor: async () => (await import("./lib/doctor.mjs")).runDoctor(args),
   test: async () => (await import("./lib/contracts.mjs")).runTest(args),
   export: async () => (await import("./lib/export.mjs")).runExport(args),
+  agent: async () => (await import("./lib/agent.mjs")).runAgent(args),
+  completion: async () => (await import("./lib/completion.mjs")).runCompletion(args),
 };
 
 if (Object.hasOwn(commands, command)) {

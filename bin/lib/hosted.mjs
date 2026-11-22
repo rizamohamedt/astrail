@@ -55,6 +55,8 @@ Generate locally:
   astrail doctor [--local DIR] [--strict]
   astrail test SUITE.json [--local DIR] [--json | --junit]
   astrail export --local DIR --format json|markdown|csv|openai|anthropic|gemini
+  astrail agent setup|show|check|remove --client NAME --local DIR
+  astrail completion bash|zsh|fish
 
 Explore a generated server:
   astrail tools list --local astrail-mcp [--json]
