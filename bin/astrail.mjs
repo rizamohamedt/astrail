@@ -9,6 +9,7 @@ const commands = {
   inspect: async () => (await import("./lib/inspect.mjs")).runInspect(args),
   lint: async () => (await import("./lib/inspect.mjs")).runLint(args),
   diff: async () => (await import("./lib/inspect.mjs")).runDiff(args),
+  doctor: async () => (await import("./lib/doctor.mjs")).runDoctor(args),
 };
 
 if (Object.hasOwn(commands, command)) {

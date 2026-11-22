@@ -52,6 +52,7 @@ Generate locally:
   astrail inspect API [--json]
   astrail lint API [--strict]
   astrail diff BEFORE AFTER [--fail-on breaking|any|never]
+  astrail doctor [--local DIR] [--strict]
 
 Explore a generated server:
   astrail tools list --local astrail-mcp [--json]
