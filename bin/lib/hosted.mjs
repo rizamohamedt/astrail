@@ -49,6 +49,9 @@ Generate locally:
   astrail generate <openapi.json|yaml> [--out DIR] [--dry-run] [--json]
   astrail generate --help
   astrail init [openapi.json|api.yaml]
+  astrail inspect API [--json]
+  astrail lint API [--strict]
+  astrail diff BEFORE AFTER [--fail-on breaking|any|never]
 
 Explore a generated server:
   astrail tools list --local astrail-mcp [--json]

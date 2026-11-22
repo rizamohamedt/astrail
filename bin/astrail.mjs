@@ -6,6 +6,9 @@ const [command, ...args] = process.argv.slice(2);
 const commands = {
   generate: async () => (await import("./lib/generate.mjs")).generate(args),
   init: async () => (await import("./lib/init.mjs")).runInit(args),
+  inspect: async () => (await import("./lib/inspect.mjs")).runInspect(args),
+  lint: async () => (await import("./lib/inspect.mjs")).runLint(args),
+  diff: async () => (await import("./lib/inspect.mjs")).runDiff(args),
 };
 
 if (Object.hasOwn(commands, command)) {
