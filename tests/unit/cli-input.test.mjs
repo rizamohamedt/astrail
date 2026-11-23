@@ -35,3 +35,8 @@ test("decode split multibyte characters from streamed input", async () => {
   const stdin = Readable.from([bytes.subarray(0, 11), bytes.subarray(11)]);
   assert.deepEqual(await callInput({ "input-file": "-" }, stdin), { note: "☀️" });
 });
+
+test("enforce input byte limits across chunk boundaries", async () => {
+  assert.equal(await readInput(Readable.from(["a", "日"]), 4), "a日");
+  await assert.rejects(readInput(Readable.from(["a", "日"]), 3), /exceeds 3 bytes/);
+});
