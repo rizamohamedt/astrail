@@ -58,3 +58,9 @@ test("fail promptly when piped input is requested from a terminal", async () => 
 test("distinguish a missing input file from invalid json", async () => {
   await assert.rejects(callInput({ "input-file": "does-not-exist/astrail-test-input.json" }), { code: "ENOENT" });
 });
+
+test("reject competing input sources before reading files", () => {
+  for (const pair of [["--input", "--args"], ["--input-file", "--args"], ["--input", "--input-file"], ["--input", "--title"]]) {
+    assert.throws(() => parseArguments(["call", "add", pair[0], "{}", pair[1], "{}"]), /Choose either/);
+  }
+});
