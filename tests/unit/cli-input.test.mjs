@@ -23,3 +23,9 @@ test("support byte order marks in json argument files", () => {
 test("exclude malformed argument contents from parse errors", () => {
   assert.throws(() => parseInput('{"email":private}', "--input"), { message: "--input must be valid JSON." });
 });
+
+test("require object inputs even when the json is syntactically valid", () => {
+  for (const value of ["false", "1", "null", "[]", '"alone"']) {
+    assert.throws(() => parseInput(value, "--args"), /must be a JSON object/);
+  }
+});
