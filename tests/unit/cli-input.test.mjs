@@ -19,3 +19,7 @@ test("preserve numeric strings and nested json in inline input", async () => {
 test("support byte order marks in json argument files", () => {
   assert.deepEqual(parseInput('\uFEFF{"count":2}', "--args"), { count: 2 });
 });
+
+test("exclude malformed argument contents from parse errors", () => {
+  assert.throws(() => parseInput('{"email":private}', "--input"), { message: "--input must be valid JSON." });
+});
