@@ -40,3 +40,7 @@ test("enforce input byte limits across chunk boundaries", async () => {
   assert.equal(await readInput(Readable.from(["a", "日"]), 4), "a日");
   await assert.rejects(readInput(Readable.from(["a", "日"]), 3), /exceeds 3 bytes/);
 });
+
+test("reject malformed utf8 instead of mutating argument values", async () => {
+  await assert.rejects(readInput(Readable.from([Buffer.from([0xf0, 0x81])])), TypeError);
+});
