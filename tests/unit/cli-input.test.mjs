@@ -44,3 +44,9 @@ test("enforce input byte limits across chunk boundaries", async () => {
 test("reject malformed utf8 instead of mutating argument values", async () => {
   await assert.rejects(readInput(Readable.from([Buffer.from([0xf0, 0x81])])), TypeError);
 });
+
+test("read json input directly from the requested file", async () => {
+  const path = fileURLToPath(new URL("../../examples/openapi-to-tools/openapi.json", import.meta.url));
+  const { options } = parseArguments(["call", "import", "--input-file", path]);
+  assert.equal((await callInput(options)).info.title, "Notes API");
+});
