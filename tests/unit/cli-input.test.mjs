@@ -50,3 +50,7 @@ test("read json input directly from the requested file", async () => {
   const { options } = parseArguments(["call", "import", "--input-file", path]);
   assert.equal((await callInput(options)).info.title, "Notes API");
 });
+
+test("fail promptly when piped input is requested from a terminal", async () => {
+  await assert.rejects(callInput({ "input-file": "-" }, { isTTY: true }), /Pipe a JSON object/);
+});
