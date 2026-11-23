@@ -54,3 +54,7 @@ test("read json input directly from the requested file", async () => {
 test("fail promptly when piped input is requested from a terminal", async () => {
   await assert.rejects(callInput({ "input-file": "-" }, { isTTY: true }), /Pipe a JSON object/);
 });
+
+test("distinguish a missing input file from invalid json", async () => {
+  await assert.rejects(callInput({ "input-file": "does-not-exist/astrail-test-input.json" }), { code: "ENOENT" });
+});
