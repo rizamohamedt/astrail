@@ -64,3 +64,7 @@ test("reject competing input sources before reading files", () => {
     assert.throws(() => parseArguments(["call", "add", pair[0], "{}", pair[1], "{}"]), /Choose either/);
   }
 });
+
+test("catch input options applied to discovery commands", () => {
+  assert.throws(() => parseArguments(["tools", "list", "--input-file", "a.json"]), /require a call/);
+});
