@@ -29,3 +29,9 @@ test("require object inputs even when the json is syntactically valid", () => {
     assert.throws(() => parseInput(value, "--args"), /must be a JSON object/);
   }
 });
+
+test("decode split multibyte characters from streamed input", async () => {
+  const bytes = Buffer.from('{"note":"☀️"}');
+  const stdin = Readable.from([bytes.subarray(0, 11), bytes.subarray(11)]);
+  assert.deepEqual(await callInput({ "input-file": "-" }, stdin), { note: "☀️" });
+});
