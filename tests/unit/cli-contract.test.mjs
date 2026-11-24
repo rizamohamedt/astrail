@@ -17,3 +17,7 @@ test("default contract inputs to an empty object", () => {
 test("require a nonempty contract suite to avoid false passes", () => {
   for (const input of [{}, { cases: [] }, { cases: {} }]) assert.throws(() => parseSuite(input), /nonempty/);
 });
+
+test("reject duplicate test names even with surrounding whitespace", () => {
+  assert.throws(() => cases(list, { ...add, name: "  request notes " }), /Duplicate/);
+});
