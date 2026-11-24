@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { checkCases, junitReport, parseSuite, selectCases, testOptions, textReport } from "../../bin/lib/contracts.mjs";
+
+const manifest = { tools: [{ name: "list" }, { name: "add" }] };
+const list = { name: "request notes", tool: "list", expect: { path: "/notes", method: "GET" } };
+const add = { name: "create", tool: "add", arguments: { title: "Note" }, expect: { policy: "approval" } };
+const route = () => ({ path: "/notes", method: "GET", policy: "allow" });
+const cases = (...items) => parseSuite({ cases: items });
+
+test("default contract inputs to an empty object", () => {
+  const [row] = cases(list);
+  assert.deepEqual(row.args, {});
+  assert.equal(row.tool, "list");
+});
