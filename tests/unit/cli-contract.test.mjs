@@ -13,3 +13,7 @@ test("default contract inputs to an empty object", () => {
   assert.deepEqual(row.args, {});
   assert.equal(row.tool, "list");
 });
+
+test("require a nonempty contract suite to avoid false passes", () => {
+  for (const input of [{}, { cases: [] }, { cases: {} }]) assert.throws(() => parseSuite(input), /nonempty/);
+});
