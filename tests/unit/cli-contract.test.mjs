@@ -35,3 +35,7 @@ test("identify the exact case with missing tool metadata", () => {
 test("refuse scalar and null contract arguments", () => {
   for (const value of ["", false, [], null]) assert.throws(() => cases({ ...list, arguments: value }), /arguments/);
 });
+
+test("require at least one assertion per test case", () => {
+  assert.throws(() => cases({ ...add, expect: {} }), /at least one/);
+});
