@@ -21,3 +21,8 @@ test("require a nonempty contract suite to avoid false passes", () => {
 test("reject duplicate test names even with surrounding whitespace", () => {
   assert.throws(() => cases(list, { ...add, name: "  request notes " }), /Duplicate/);
 });
+
+test("flag typos in suite and case keys before validation", () => {
+  assert.throws(() => parseSuite({ cases: [list], strict: true }), /suite.strict/);
+  assert.throws(() => cases({ ...add, input: {} }), /cases\[0\].input/);
+});
