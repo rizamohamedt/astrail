@@ -31,3 +31,7 @@ test("identify the exact case with missing tool metadata", () => {
   assert.throws(() => cases(list, { ...add, tool: " " }), /cases\[1\].tool/);
   assert.throws(() => cases({ ...list, name: null }), /cases\[0\].name/);
 });
+
+test("refuse scalar and null contract arguments", () => {
+  for (const value of ["", false, [], null]) assert.throws(() => cases({ ...list, arguments: value }), /arguments/);
+});
