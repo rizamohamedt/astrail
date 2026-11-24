@@ -68,3 +68,9 @@ test("reject competing input sources before reading files", () => {
 test("catch input options applied to discovery commands", () => {
   assert.throws(() => parseArguments(["tools", "list", "--input-file", "a.json"]), /require a call/);
 });
+
+test("preserve preview intent alongside typed tool fields", () => {
+  const parsed = parseArguments(["call", "search", "--dry-run", "--query", "release"]);
+  assert.equal(parsed.options["dry-run"], true);
+  assert.deepEqual([...parsed.fields], [["query", "release"]]);
+});
