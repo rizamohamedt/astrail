@@ -26,3 +26,8 @@ test("flag typos in suite and case keys before validation", () => {
   assert.throws(() => parseSuite({ cases: [list], strict: true }), /suite.strict/);
   assert.throws(() => cases({ ...add, input: {} }), /cases\[0\].input/);
 });
+
+test("identify the exact case with missing tool metadata", () => {
+  assert.throws(() => cases(list, { ...add, tool: " " }), /cases\[1\].tool/);
+  assert.throws(() => cases({ ...list, name: null }), /cases\[0\].name/);
+});
