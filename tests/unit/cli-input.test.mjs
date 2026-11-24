@@ -74,3 +74,9 @@ test("preserve preview intent alongside typed tool fields", () => {
   assert.equal(parsed.options["dry-run"], true);
   assert.deepEqual([...parsed.fields], [["query", "release"]]);
 });
+
+test("reject ambiguous dry run switches before dispatch", () => {
+  for (const flags of [["--dry-run", "--dry-run"], ["--dry-run=false"], ["--dry-run=true"]]) {
+    assert.throws(() => parseArguments(["call", "add", ...flags]), /--dry-run/);
+  }
+});
