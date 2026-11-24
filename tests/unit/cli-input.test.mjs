@@ -80,3 +80,9 @@ test("reject ambiguous dry run switches before dispatch", () => {
     assert.throws(() => parseArguments(["call", "add", ...flags]), /--dry-run/);
   }
 });
+
+test("explain how to pass tool properties that collide with input options", () => {
+  const properties = { input: { type: "integer" }, input_file: { type: "string" }, dryRun: { type: "boolean" } };
+  const help = callHelp({ name: "demo", inputSchema: { properties } });
+  for (const key of Object.keys(properties)) assert.ok(help.includes(key + " (via --args)"));
+});
