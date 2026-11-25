@@ -39,3 +39,9 @@ test("refuse scalar and null contract arguments", () => {
 test("require at least one assertion per test case", () => {
   assert.throws(() => cases({ ...add, expect: {} }), /at least one/);
 });
+
+test("reject unknown assertion names and incorrectly typed expectations", () => {
+  for (const expect of [{ policy: "yes" }, { method: "get" }, { valid: "false" }, { auth: false }, { endpoint: 42 }]) {
+    assert.throws(() => cases({ ...list, expect }), /expect/);
+  }
+});
