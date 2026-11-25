@@ -49,3 +49,9 @@ test("reject unknown assertion names and incorrectly typed expectations", () => 
 test("disallow combining expected validation failures with route assertions", () => {
   assert.throws(() => cases({ ...add, expect: { valid: false, policy: "block" } }), /invalid arguments/);
 });
+
+test("match contract filters against tool names and case descriptions", () => {
+  const rows = cases(add, list);
+  assert.equal(selectCases(rows, " ADD ")[0].name, "create");
+  assert.deepEqual(selectCases(rows, "notes"), [rows[1]]);
+});
