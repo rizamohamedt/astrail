@@ -55,3 +55,7 @@ test("match contract filters against tool names and case descriptions", () => {
   assert.equal(selectCases(rows, " ADD ")[0].name, "create");
   assert.deepEqual(selectCases(rows, "notes"), [rows[1]]);
 });
+
+test("fail closed on empty or unmatched contract filters", () => {
+  for (const filter of [" ", "missing"]) assert.throws(() => selectCases(cases(list), filter), /filter|matching/);
+});
