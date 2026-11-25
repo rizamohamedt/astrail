@@ -59,3 +59,10 @@ test("match contract filters against tool names and case descriptions", () => {
 test("fail closed on empty or unmatched contract filters", () => {
   for (const filter of [" ", "missing"]) assert.throws(() => selectCases(cases(list), filter), /filter|matching/);
 });
+
+test("report every mismatched route assertion in one pass", () => {
+  const report = checkCases(cases(list), manifest, () => ({ method: "PUT", path: "/moved" }));
+  assert.equal(report.failed, 1);
+  assert.equal(report.results[0].failures.length, 2);
+  assert.match(textReport(report), /path: expected \/notes, received \/moved/);
+});
