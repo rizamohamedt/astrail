@@ -85,3 +85,9 @@ test("distinguish expected schema errors from a missing tool", () => {
   assert.equal(checkCases(cases(row), manifest, route).failed, 1);
   assert.doesNotMatch(JSON.stringify(checkCases(cases(list), manifest, reject)), /private content/);
 });
+
+test("surface failed endpoint lookups even for negative argument cases", () => {
+  const row = { ...list, expect: { valid: false } };
+  const noMatch = () => { throw new Error("Unknown endpoint"); };
+  assert.match(textReport(checkCases(cases(row), manifest, noMatch)), /Unknown endpoint/);
+});
