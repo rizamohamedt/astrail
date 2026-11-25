@@ -99,3 +99,11 @@ test("record fail-fast skips without evaluating later cases", () => {
   assert.deepEqual([report.passed, report.failed, report.skipped, report.total], [0, 1, 1, 2]);
   assert.match(junitReport(report), /<skipped\/>/);
 });
+
+test("omit supplied tool arguments from contract reports", () => {
+  const report = checkCases(cases(add, list), manifest, route);
+  assert.equal(report.passed, 1);
+  assert.equal(report.failed, 1);
+  assert.doesNotMatch(JSON.stringify(report), /"title"/);
+  assert.match(textReport(report), /1 passed, 1 failed, 0 skipped/);
+});
