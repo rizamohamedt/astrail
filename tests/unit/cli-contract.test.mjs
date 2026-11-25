@@ -66,3 +66,13 @@ test("report every mismatched route assertion in one pass", () => {
   assert.equal(report.results[0].failures.length, 2);
   assert.match(textReport(report), /path: expected \/notes, received \/moved/);
 });
+
+test("assert blocked routes without invoking an operation", () => {
+  const row = { ...add, expect: { policy: "block", requiresAuth: true, endpoint: "add" } };
+  const report = checkCases(cases(row), manifest, (source, name, args) => {
+    assert.equal(source, manifest);
+    assert.deepEqual(args, add.arguments);
+    return { endpoint: name, policy: "block", requiresAuth: true };
+  });
+  assert.equal(report.passed, 1);
+});
