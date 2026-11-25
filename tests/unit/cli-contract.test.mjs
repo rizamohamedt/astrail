@@ -76,3 +76,12 @@ test("assert blocked routes without invoking an operation", () => {
   });
   assert.equal(report.passed, 1);
 });
+
+test("distinguish expected schema errors from a missing tool", () => {
+  const row = { ...list, expect: { valid: false } };
+  const reject = () => { throw Object.assign(new Error("private content"), { code: "INVALID_ARGUMENTS" }); };
+  assert.equal(checkCases(cases(row), manifest, reject).passed, 1);
+  assert.equal(checkCases(cases(row), { tools: [] }, reject).failed, 1);
+  assert.equal(checkCases(cases(row), manifest, route).failed, 1);
+  assert.doesNotMatch(JSON.stringify(checkCases(cases(list), manifest, reject)), /private content/);
+});
