@@ -45,3 +45,7 @@ test("reject unknown assertion names and incorrectly typed expectations", () => 
     assert.throws(() => cases({ ...list, expect }), /expect/);
   }
 });
+
+test("disallow combining expected validation failures with route assertions", () => {
+  assert.throws(() => cases({ ...add, expect: { valid: false, policy: "block" } }), /invalid arguments/);
+});
