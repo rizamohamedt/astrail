@@ -91,3 +91,11 @@ test("surface failed endpoint lookups even for negative argument cases", () => {
   const noMatch = () => { throw new Error("Unknown endpoint"); };
   assert.match(textReport(checkCases(cases(row), manifest, noMatch)), /Unknown endpoint/);
 });
+
+test("record fail-fast skips without evaluating later cases", () => {
+  let calls = 0;
+  const report = checkCases(cases(add, list), manifest, () => { calls++; return route(); }, true);
+  assert.equal(calls, 1);
+  assert.deepEqual([report.passed, report.failed, report.skipped, report.total], [0, 1, 1, 2]);
+  assert.match(junitReport(report), /<skipped\/>/);
+});
