@@ -122,3 +122,12 @@ test("keep each contract on one terminal line", () => {
   assert.equal(text.trim().split("\n").length, 2);
   assert.ok(text.includes("a b"));
 });
+
+test("parse stdin suites and explicit local directories", () => {
+  const opts = testOptions(["--local", "server with spaces", "-", "--json", "--filter=notes"]);
+  assert.equal(opts.file, "-");
+  assert.equal(opts.filter, "notes");
+  assert.equal(opts.local, "server with spaces");
+  assert.equal(opts.json, true);
+  assert.equal(testOptions(["suite.json"]).local, "astrail-mcp");
+});
