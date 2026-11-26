@@ -107,3 +107,11 @@ test("omit supplied tool arguments from contract reports", () => {
   assert.doesNotMatch(JSON.stringify(report), /"title"/);
   assert.match(textReport(report), /1 passed, 1 failed, 0 skipped/);
 });
+
+test("escape control characters and reserved xml markup in junit results", () => {
+  const row = { ...add, name: 'A & "B" <C>\u0000' };
+  const xml = junitReport(checkCases(cases(row), manifest, route));
+  assert.match(xml, /name="A &amp; &quot;B&quot; &lt;C&gt;"/);
+  assert.match(xml, /<failure message=/);
+  assert.ok(!xml.includes("\u0000"));
+});
