@@ -21,3 +21,16 @@ function numeric(schema) {
   }
   return value;
 }
+
+const formats = new Map([
+  ["date", "2000-01-01"], ["date-time", "2000-01-01T00:00:00Z"],
+  ["uuid", "00000000-0000-4000-8000-000000000000"], ["email", "user@example.com"],
+  ["url", "https://example.com/"], ["uri", "https://example.com/"],
+]);
+
+function stringValue(schema) {
+  const min = schema.minLength ?? 0;
+  const max = schema.maxLength ?? 4096;
+  if (min > 4096 || max < min) throw new Error("Cannot infer a bounded text example.");
+  return (formats.get(schema.format) ?? "example").slice(0, max).padEnd(min, "x");
+}
