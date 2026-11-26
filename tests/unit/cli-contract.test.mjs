@@ -131,3 +131,9 @@ test("parse stdin suites and explicit local directories", () => {
   assert.equal(opts.json, true);
   assert.equal(testOptions(["suite.json"]).local, "astrail-mcp");
 });
+
+test("reject conflicting reporters and repeated or missing suite options", () => {
+  for (const args of [[], ["a", "b"], ["a", "--local="], ["a", "--json", "--junit"], ["a", "--fail-fast", "--fail-fast"]]) {
+    assert.throws(() => testOptions(args));
+  }
+});
