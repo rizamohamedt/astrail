@@ -159,7 +159,7 @@ function format(result) {
   if (status === "outdated") lines.push("", `Changed or missing: ${result.changed.join(", ")}`);
   if (status === "preview") lines.push("", "No files written.");
   if (status === "generated" || status === "current") {
-    lines.push("", `Inspect tools with npx astrail tools list --local ${JSON.stringify(display)}`,
+    lines.push("", `Inspect tools with npx astrail-cli tools list --local ${JSON.stringify(display)}`,
       `Add the mcpServers entry from ${join(display, "mcp.json")} to your MCP client.`,
       `Review the endpoint policies in ${join(display, "astrail.json")} before connecting.`);
   }
