@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { toolExample } from "../../bin/lib/example.mjs";
+
+const template = (properties, required = Object.keys(properties), all = false) =>
+  toolExample({ inputSchema: { type: "object", properties, required } }, all);
+
+test("omit optional fields from default input templates at every depth", () => {
+  const fields = { filter: { type: "object", required: ["n"], properties: { n: { type: "integer" }, q: { type: "string" } } }, debug: { type: "boolean" } };
+  assert.deepEqual(template(fields, ["filter"]), { filter: { n: 1 } });
+  assert.deepEqual(template(fields, ["filter"], true), { filter: { n: 1, q: "example" }, debug: false });
+});
