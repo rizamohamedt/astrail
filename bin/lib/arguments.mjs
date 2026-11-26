@@ -27,6 +27,11 @@ export function parseArguments(argv) {
       options["dry-run"] = true;
       continue;
     }
+    if (value === "--all" && positional[0] === "tools" && positional[1] === "example") {
+      if (options.all) throw new Error("Specify --all only once.");
+      options.all = true;
+      continue;
+    }
     if (value === "--json" && positional[0] === "tools") {
       options.json = true;
       continue;

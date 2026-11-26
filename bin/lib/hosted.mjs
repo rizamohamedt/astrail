@@ -60,6 +60,7 @@ Generate locally:
 
 Explore a generated server:
   astrail tools list --local astrail-mcp [--json]
+  astrail tools example TOOL --local astrail-mcp [--all]
   astrail call TOOL --local astrail-mcp --help
   astrail call TOOL --local astrail-mcp --field VALUE
   astrail call TOOL --local astrail-mcp --input-file args.json --dry-run
@@ -190,8 +191,13 @@ async function main() {
       const query = (option("query", name) ?? "").toLowerCase();
       return printTools(tools.filter((tool) => `${tool.name} ${tool.description ?? ""}`.toLowerCase().includes(query)));
     }
+    if (subcommand === "example") {
+      if (!name || parsed.positional.length !== 3) throw new Error("Use tools example TOOL [--all].");
+      const { toolExample } = await import("./example.mjs");
+      return print(toolExample(findTool(tools, name), option("all", false)));
+    }
     if (subcommand === "describe") return print(findTool(tools, name));
-    throw new Error("Use tools list, tools search, or tools describe.");
+    throw new Error("Use tools list, tools search, tools example or tools describe.");
   }
   if (command === "connectors") {
     const servers = await marketplace();
