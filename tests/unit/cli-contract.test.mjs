@@ -115,3 +115,10 @@ test("escape control characters and reserved xml markup in junit results", () =>
   assert.match(xml, /<failure message=/);
   assert.ok(!xml.includes("\u0000"));
 });
+
+test("keep each contract on one terminal line", () => {
+  const row = { ...list, name: "a\n\x1b[31mb" };
+  const text = textReport(checkCases(cases(row), manifest, route));
+  assert.equal(text.trim().split("\n").length, 2);
+  assert.ok(text.includes("a b"));
+});
