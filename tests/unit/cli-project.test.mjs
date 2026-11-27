@@ -47,3 +47,14 @@ test("init creates nested directories and quotes paths containing spaces", (t) =
   assert.match(run(["init", target]), /-- "my project\/specs\/local.json"/);
   assert.equal(JSON.parse(read(target)).info.title, "Notes API");
 });
+
+test("init renders both yaml extensions with quoted status codes and nested lists", (t) => {
+  const { read, json } = scratch(t);
+  assert.equal(json(["init", "api.yaml"]).format, "yaml");
+  assert.equal(json(["init", "notes.yml"]).format, "yaml");
+  const yaml = read("api.yaml");
+  assert.equal(yaml, read("notes.yml"));
+  assert.match(yaml, /^openapi: "3\./);
+  assert.match(yaml, /servers:\n  -\n    url: "http:\/\/127.0.0.1:3000"/);
+  assert.match(yaml, /"201":\n\s+description: "Note created"/);
+});
