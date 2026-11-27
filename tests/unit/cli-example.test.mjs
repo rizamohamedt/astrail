@@ -31,3 +31,10 @@ test("keep example numbers inside positive and negative ranges", () => {
     index: { type: "integer", exclusiveMaximum: 0 }, ratio: { type: "number", exclusiveMinimum: 1, exclusiveMaximum: 2 } });
   assert.deepEqual(sample, { count: 6, score: -2, index: -1, ratio: 1.5 });
 });
+
+test("bound array and text expansion when generating templates", () => {
+  const items = { type: "string", maxLength: 3 };
+  assert.deepEqual(template({ tags: { type: "array", minItems: 2, items } }), { tags: ["exa", "exa"] });
+  assert.throws(() => template({ large: { type: "array", minItems: 100 } }), /bounded/);
+  assert.throws(() => template({ large: { type: "string", minLength: 9000 } }), /bounded/);
+});
