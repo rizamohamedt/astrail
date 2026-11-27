@@ -38,3 +38,9 @@ test("bound array and text expansion when generating templates", () => {
   assert.throws(() => template({ large: { type: "array", minItems: 100 } }), /bounded/);
   assert.throws(() => template({ large: { type: "string", minLength: 9000 } }), /bounded/);
 });
+
+test("stop expanding recursive example shapes at the nesting limit", () => {
+  let nested = { type: "string" };
+  for (let i = 0; i < 15; i++) nested = { type: "array", items: nested };
+  assert.throws(() => template({ nested }), /large/);
+});
