@@ -58,3 +58,10 @@ test("init renders both yaml extensions with quoted status codes and nested list
   assert.match(yaml, /servers:\n  -\n    url: "http:\/\/127.0.0.1:3000"/);
   assert.match(yaml, /"201":\n\s+description: "Note created"/);
 });
+
+test("init leaves the existing starter path untouched", (t) => {
+  const { read, write, json } = scratch(t);
+  write("openapi.json", "existing draft");
+  assert.match(json(["init"], 2).error, /already exists/);
+  assert.equal(read("openapi.json"), "existing draft");
+});
