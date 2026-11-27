@@ -40,3 +40,10 @@ test("init writes a local Notes document and reports the next command", (t) => {
   assert.equal(spec.paths["/notes"].post.operationId, "createNote");
   assert.equal(spec.paths["/notes/{id}"].delete.parameters[0].required, true);
 });
+
+test("init creates nested directories and quotes paths containing spaces", (t) => {
+  const { read, run } = scratch(t);
+  const target = "my project/specs/local.json";
+  assert.match(run(["init", target]), /-- "my project\/specs\/local.json"/);
+  assert.equal(JSON.parse(read(target)).info.title, "Notes API");
+});
