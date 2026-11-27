@@ -15,3 +15,8 @@ test("generate placeholders without copying private sample values", () => {
   const example = template({ email: { type: "string", format: "email", example: "private" }, title: { type: "string", default: "private" } });
   assert.deepEqual(example, { email: "user@example.com", title: "example" });
 });
+
+test("respect enums and falsy constants in example arguments", () => {
+  assert.deepEqual(template({ state: { enum: ["draft", "live"] }, draft: { const: false }, offset: { const: 0 } }),
+    { state: "draft", draft: false, offset: 0 });
+});
