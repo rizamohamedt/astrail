@@ -10,3 +10,8 @@ test("omit optional fields from default input templates at every depth", () => {
   assert.deepEqual(template(fields, ["filter"]), { filter: { n: 1 } });
   assert.deepEqual(template(fields, ["filter"], true), { filter: { n: 1, q: "example" }, debug: false });
 });
+
+test("generate placeholders without copying private sample values", () => {
+  const example = template({ email: { type: "string", format: "email", example: "private" }, title: { type: "string", default: "private" } });
+  assert.deepEqual(example, { email: "user@example.com", title: "example" });
+});
