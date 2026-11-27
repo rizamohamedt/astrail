@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+const cli = fileURLToPath(new URL("../../bin/astrail.mjs", import.meta.url));
+
+function scratch(t) {
+  const cwd = mkdtempSync(join(realpathSync(tmpdir()), "astrail-project-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const read = (path) => readFileSync(join(cwd, path), "utf8");
+  const write = (path, value) => writeFileSync(join(cwd, path), typeof value === "string" ? value : JSON.stringify(value));
+  function run(args, status = 0, env = {}) {
+    const result = spawnSync(process.execPath, [cli, ...args], {
+      cwd, encoding: "utf8", timeout: 10_000, env: { HOME: cwd, USERPROFILE: cwd, ...env },
+    });
+    if (result.error) throw result.error;
+    const { stdout, stderr } = result;
+    assert.equal(result.status, status, `${args.join(" ")}\n${stderr || stdout}`);
+    assert.equal(status === 2 ? stdout : stderr, "");
+    return status === 2 ? stderr : stdout;
+  }
+  const json = (args, status, env) => JSON.parse(run([...args, "--json"], status, env));
+  return { cwd, read, write, run, json };
+}
+
+test("init writes a local Notes document and reports the next command", (t) => {
+  const { read, json, cwd } = scratch(t);
+  const result = json(["init"]);
+  assert.deepEqual(result, {
+    status: "created", file: join(cwd, "openapi.json"), format: "json",
+    next: ["generate", "--dry-run", "--", "openapi.json"],
+  });
+  const spec = JSON.parse(read("openapi.json"));
+  assert.match(spec.openapi, /^3\./);
+  assert.equal(spec.servers[0].url, "http://127.0.0.1:3000");
+  assert.equal(spec.paths["/notes"].post.operationId, "createNote");
+  assert.equal(spec.paths["/notes/{id}"].delete.parameters[0].required, true);
+});
