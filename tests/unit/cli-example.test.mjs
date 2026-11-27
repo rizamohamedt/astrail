@@ -20,3 +20,8 @@ test("respect enums and falsy constants in example arguments", () => {
   assert.deepEqual(template({ state: { enum: ["draft", "live"] }, draft: { const: false }, offset: { const: 0 } }),
     { state: "draft", draft: false, offset: 0 });
 });
+
+test("choose non-null alternatives for nullable fields", () => {
+  assert.deepEqual(template({ when: { type: ["null", "string"], format: "date" }, tags: { anyOf: [{ type: "null" }, { type: "array" }] } }),
+    { when: "2000-01-01", tags: ["example"] });
+});
