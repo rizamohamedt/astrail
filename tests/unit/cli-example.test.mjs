@@ -25,3 +25,9 @@ test("choose non-null alternatives for nullable fields", () => {
   assert.deepEqual(template({ when: { type: ["null", "string"], format: "date" }, tags: { anyOf: [{ type: "null" }, { type: "array" }] } }),
     { when: "2000-01-01", tags: ["example"] });
 });
+
+test("keep example numbers inside positive and negative ranges", () => {
+  const sample = template({ count: { type: "integer", minimum: 5, multipleOf: 2 }, score: { type: "number", maximum: -2 },
+    index: { type: "integer", exclusiveMaximum: 0 }, ratio: { type: "number", exclusiveMinimum: 1, exclusiveMaximum: 2 } });
+  assert.deepEqual(sample, { count: 6, score: -2, index: -1, ratio: 1.5 });
+});
