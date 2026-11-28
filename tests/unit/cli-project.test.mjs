@@ -147,3 +147,10 @@ test("doctor discovers the default project and never starts its server", (t) => 
   assert.match(report, /PASS\s+client/);
   assert.deepEqual(readdirSync(cwd), ["astrail-mcp"]);
 });
+
+test("doctor checks an explicit project independently of hosted settings", (t) => {
+  const { doctor } = project(t, "other project");
+  const report = doctor(0, { ASTRAIL_MCP_ENDPOINT: "invalid", ASTRAIL_API_KEY: "private-value" }, ["--strict"]);
+  assert.ok(report.checks.every((item) => item.status === "pass"));
+  assert.doesNotMatch(JSON.stringify(report), /private-value|hosted|notes\.invalid/);
+});
