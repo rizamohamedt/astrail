@@ -105,3 +105,10 @@ test("doctor checks Node and skips an absent implicit project even in strict mod
   assert.equal(check(report, "project"), "skip");
   assert.deepEqual(readdirSync(cwd), []);
 });
+
+test("doctor fails when the selected directory does not exist", (t) => {
+  const { json } = scratch(t);
+  const report = json(["doctor", "--local", "absent"], 1);
+  assert.equal(report.ok, false);
+  assert.equal(check(report, "project"), "fail");
+});
