@@ -71,3 +71,9 @@ test("init rejects unsupported extensions before creating parent directories", (
   assert.match(json(["init", "empty/api.toml"], 2).error, /yaml/);
   assert.deepEqual(readdirSync(cwd), []);
 });
+
+test("init rejects extra positional paths without choosing one", (t) => {
+  const { cwd, json } = scratch(t);
+  assert.match(json(["init", "one.json", "two.json"], 2).error, /one path/);
+  assert.deepEqual(readdirSync(cwd), []);
+});
