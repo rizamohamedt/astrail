@@ -161,3 +161,10 @@ test("doctor checks hosted URL syntax without printing query values", (t) => {
   assert.equal(check(report, "hosted"), "pass");
   assert.doesNotMatch(JSON.stringify(report), /hidden|private-value/);
 });
+
+test("doctor reports invalid hosted configuration without printing its value", (t) => {
+  const { json } = scratch(t);
+  const report = json(["doctor"], 1, { ASTRAIL_MCP_ENDPOINT: "private-value" });
+  assert.equal(check(report, "hosted"), "fail");
+  assert.doesNotMatch(JSON.stringify(report), /private-value/);
+});
