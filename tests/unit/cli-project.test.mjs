@@ -65,3 +65,9 @@ test("init leaves the existing starter path untouched", (t) => {
   assert.match(json(["init"], 2).error, /already exists/);
   assert.equal(read("openapi.json"), "existing draft");
 });
+
+test("init rejects unsupported extensions before creating parent directories", (t) => {
+  const { cwd, json } = scratch(t);
+  assert.match(json(["init", "empty/api.toml"], 2).error, /yaml/);
+  assert.deepEqual(readdirSync(cwd), []);
+});
