@@ -84,3 +84,9 @@ test("init preserves a regular file where a parent directory is expected", (t) =
   assert.ok(json(["init", "specs/spec.json"], 2).error);
   assert.equal(read("specs"), "existing file");
 });
+
+test("init help describes the default path and does not initialize a project", (t) => {
+  const { cwd, run } = scratch(t);
+  assert.match(run(["help", "init"]), /openapi\.json/);
+  assert.deepEqual(readdirSync(cwd), []);
+});
