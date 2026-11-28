@@ -90,3 +90,18 @@ test("init help describes the default path and does not initialize a project", (
   assert.match(run(["help", "init"]), /openapi\.json/);
   assert.deepEqual(readdirSync(cwd), []);
 });
+
+function check(report, id) {
+  const entry = report.checks.find((item) => item.id === id);
+  assert.ok(entry, `Missing ${id} diagnostic`);
+  return entry.status;
+}
+
+test("doctor checks Node and skips an absent implicit project even in strict mode", (t) => {
+  const { cwd, json } = scratch(t);
+  const report = json(["doctor", "--strict"]);
+  assert.equal(report.ok, true);
+  assert.equal(check(report, "node"), "pass");
+  assert.equal(check(report, "project"), "skip");
+  assert.deepEqual(readdirSync(cwd), []);
+});
