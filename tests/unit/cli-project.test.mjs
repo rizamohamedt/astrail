@@ -77,3 +77,10 @@ test("init rejects extra positional paths without choosing one", (t) => {
   assert.match(json(["init", "one.json", "two.json"], 2).error, /one path/);
   assert.deepEqual(readdirSync(cwd), []);
 });
+
+test("init preserves a regular file where a parent directory is expected", (t) => {
+  const { read, write, json } = scratch(t);
+  write("specs", "existing file");
+  assert.ok(json(["init", "specs/spec.json"], 2).error);
+  assert.equal(read("specs"), "existing file");
+});
