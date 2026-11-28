@@ -91,6 +91,33 @@ test("init help describes the default path and does not initialize a project", (
   assert.deepEqual(readdirSync(cwd), []);
 });
 
+function project(t, dir = "astrail-mcp") {
+  const files = scratch(t);
+  const { cwd, write, json } = files;
+  mkdirSync(join(cwd, dir));
+  const server = join(cwd, dir, "server.cjs");
+  const config = { mcpServers: { notes: { command: "node", args: [server] } } };
+  const inputSchema = {
+    type: "object",
+    properties: { note_id: { type: "string", "x-astrail-in": "path", "x-astrail-name": "noteId" } },
+    required: ["note_id"],
+  };
+  const tool = { name: "notes_get", description: "Get a note", inputSchema };
+  const manifest = {
+    format: "astrail-mcp-v1", name: "Notes API", version: "1.0.0", mode: "static", tools: [tool],
+    endpoints: [{ ...tool, method: "GET", path: "/notes/{noteId}", policy: "allow", requiresAuth: false, baseUrl: "https://notes.invalid" }],
+  };
+  const update = () => {
+    write(join(dir, "astrail.json"), manifest);
+    write(join(dir, "mcp.json"), config);
+  };
+  update();
+  write(join(dir, "server.cjs"), 'require("node:fs").writeFileSync("was-started", "yes");');
+  const doctor = (status = 0, env, flags = []) => json(["doctor", "--local", dir, ...flags], status, env);
+  const emit = (format, ...flags) => ["export", "--local", dir, "--format", format, ...flags];
+  return { ...files, dir, config, tool, manifest, endpoint: manifest.endpoints[0], update, doctor, emit };
+}
+
 function check(report, id) {
   const entry = report.checks.find((item) => item.id === id);
   assert.ok(entry, `Missing ${id} diagnostic`);
@@ -111,4 +138,12 @@ test("doctor fails when the selected directory does not exist", (t) => {
   const report = json(["doctor", "--local", "absent"], 1);
   assert.equal(report.ok, false);
   assert.equal(check(report, "project"), "fail");
+});
+
+test("doctor discovers the default project and never starts its server", (t) => {
+  const { cwd, run } = project(t);
+  const report = run(["doctor"]);
+  assert.match(report, /PASS\s+manifest\s+static/);
+  assert.match(report, /PASS\s+client/);
+  assert.deepEqual(readdirSync(cwd), ["astrail-mcp"]);
 });
