@@ -154,3 +154,10 @@ test("doctor checks an explicit project independently of hosted settings", (t) =
   assert.ok(report.checks.every((item) => item.status === "pass"));
   assert.doesNotMatch(JSON.stringify(report), /private-value|hosted|notes\.invalid/);
 });
+
+test("doctor checks hosted URL syntax without printing query values", (t) => {
+  const { json } = scratch(t);
+  const report = json(["doctor"], 0, { ASTRAIL_MCP_ENDPOINT: "https://hidden.invalid/mcp?label=private-value" });
+  assert.equal(check(report, "hosted"), "pass");
+  assert.doesNotMatch(JSON.stringify(report), /hidden|private-value/);
+});
