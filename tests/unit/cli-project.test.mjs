@@ -213,3 +213,10 @@ test("doctor flags incomplete dynamic catalogs", (t) => {
   update();
   assert.equal(check(doctor(1), "manifest"), "fail");
 });
+
+test("doctor refuses an unknown endpoint policy", (t) => {
+  const { endpoint, update, doctor } = project(t);
+  endpoint.policy = "unrecognized";
+  update();
+  assert.equal(check(doctor(1), "manifest"), "fail");
+});
