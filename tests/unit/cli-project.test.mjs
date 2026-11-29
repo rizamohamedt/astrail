@@ -192,3 +192,10 @@ test("doctor rejects duplicate tool names even when route counts match", (t) => 
   update();
   assert.equal(check(doctor(1), "manifest"), "fail");
 });
+
+test("doctor catches required inputs missing from the property map", (t) => {
+  const { tool, update, doctor } = project(t);
+  tool.inputSchema.required.push("missing");
+  update();
+  assert.equal(check(doctor(1), "manifest"), "fail");
+});
