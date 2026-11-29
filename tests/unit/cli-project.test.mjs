@@ -220,3 +220,9 @@ test("doctor refuses an unknown endpoint policy", (t) => {
   update();
   assert.equal(check(doctor(1), "manifest"), "fail");
 });
+
+test("doctor detects empty server files even when the client points to one", (t) => {
+  const { write, dir, doctor } = project(t);
+  write(join(dir, "server.cjs"), "");
+  assert.equal(check(doctor(1), "server"), "fail");
+});
