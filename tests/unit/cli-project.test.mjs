@@ -226,3 +226,10 @@ test("doctor detects empty server files even when the client points to one", (t)
   write(join(dir, "server.cjs"), "");
   assert.equal(check(doctor(1), "server"), "fail");
 });
+
+test("doctor catches an absolute launcher path left over from a move", (t) => {
+  const { config, cwd, update, doctor } = project(t);
+  config.mcpServers.notes.args[0] = join(cwd, "old", "server.cjs");
+  update();
+  assert.equal(check(doctor(1), "client"), "fail");
+});
