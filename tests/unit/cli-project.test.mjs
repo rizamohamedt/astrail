@@ -177,3 +177,10 @@ test("doctor omits malformed manifest excerpts and continues checking the launch
   assert.equal(check(report, "client"), "pass");
   assert.doesNotMatch(JSON.stringify(report), /private-value/);
 });
+
+test("doctor rejects an unsupported manifest revision", (t) => {
+  const { manifest, update, doctor } = project(t);
+  manifest.format = "unknown";
+  update();
+  assert.equal(check(doctor(1), "manifest"), "fail");
+});
