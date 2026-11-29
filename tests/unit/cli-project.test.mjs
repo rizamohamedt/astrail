@@ -184,3 +184,11 @@ test("doctor rejects an unsupported manifest revision", (t) => {
   update();
   assert.equal(check(doctor(1), "manifest"), "fail");
 });
+
+test("doctor rejects duplicate tool names even when route counts match", (t) => {
+  const { manifest, endpoint, tool, update, doctor } = project(t);
+  manifest.tools.push(tool);
+  manifest.endpoints.push({ ...endpoint, name: "another_route" });
+  update();
+  assert.equal(check(doctor(1), "manifest"), "fail");
+});
