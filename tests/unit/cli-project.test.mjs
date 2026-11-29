@@ -233,3 +233,10 @@ test("doctor catches an absolute launcher path left over from a move", (t) => {
   update();
   assert.equal(check(doctor(1), "client"), "fail");
 });
+
+test("doctor requires an absolute server argument for clients with another working directory", (t) => {
+  const { config, update, doctor } = project(t);
+  config.mcpServers.notes.args = ["astrail-mcp/server.cjs"];
+  update();
+  assert.equal(check(doctor(1), "client"), "fail");
+});
