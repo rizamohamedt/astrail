@@ -168,3 +168,12 @@ test("doctor reports invalid hosted configuration without printing its value", (
   assert.equal(check(report, "hosted"), "fail");
   assert.doesNotMatch(JSON.stringify(report), /private-value/);
 });
+
+test("doctor omits malformed manifest excerpts and continues checking the launcher", (t) => {
+  const { doctor, write, dir } = project(t);
+  write(join(dir, "astrail.json"), "private-value---invalid");
+  const report = doctor(1);
+  assert.equal(check(report, "manifest"), "fail");
+  assert.equal(check(report, "client"), "pass");
+  assert.doesNotMatch(JSON.stringify(report), /private-value/);
+});
