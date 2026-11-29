@@ -206,3 +206,10 @@ test("doctor catches a stale static tool schema even with a matching name", (t) 
   update();
   assert.equal(check(doctor(1), "manifest"), "fail");
 });
+
+test("doctor flags incomplete dynamic catalogs", (t) => {
+  const { manifest, update, doctor } = project(t);
+  manifest.mode = "dynamic";
+  update();
+  assert.equal(check(doctor(1), "manifest"), "fail");
+});
