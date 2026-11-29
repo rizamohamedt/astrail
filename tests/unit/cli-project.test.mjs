@@ -199,3 +199,10 @@ test("doctor catches required inputs missing from the property map", (t) => {
   update();
   assert.equal(check(doctor(1), "manifest"), "fail");
 });
+
+test("doctor catches a stale static tool schema even with a matching name", (t) => {
+  const { endpoint, update, doctor } = project(t);
+  endpoint.inputSchema = { type: "object", properties: {} };
+  update();
+  assert.equal(check(doctor(1), "manifest"), "fail");
+});
