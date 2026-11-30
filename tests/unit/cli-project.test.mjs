@@ -288,3 +288,12 @@ test("doctor surfaces unsupported parameter locations even in a valid schema", (
   update();
   assert.equal(check(doctor(), "parameters"), "warn");
 });
+
+test("doctor counts unique preapprovals for eligible endpoints", (t) => {
+  const { endpoint, update, doctor } = project(t);
+  endpoint.policy = "approval";
+  update();
+  const report = doctor(0, { ASTRAIL_APPROVED_TOOLS: " notes_get,notes_get " });
+  assert.equal(check(report, "approvals"), "pass");
+  assert.match(JSON.stringify(report), /1 of 1/);
+});
