@@ -258,3 +258,12 @@ test("doctor treats missing server URLs as warnings unless strict mode is enable
   assert.equal(report.strict, true);
   assert.equal(report.ok, false);
 });
+
+test("doctor recognizes a valid override for an unresolved server URL", (t) => {
+  const { endpoint, update, doctor } = project(t);
+  endpoint.baseUrl = null;
+  update();
+  const report = doctor(0, { ASTRAIL_API_BASE_URL: "http://127.0.0.1:3000/api" }, ["--strict"]);
+  assert.equal(check(report, "base"), "pass");
+  assert.doesNotMatch(JSON.stringify(report), /127\.0\.0\.1/);
+});
