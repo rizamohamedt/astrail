@@ -306,3 +306,10 @@ test("doctor identifies blocked and unknown approvals without disclosing names",
   assert.equal(check(report, "approvals"), "warn");
   assert.doesNotMatch(JSON.stringify(report), /notes_get|private-value/);
 });
+
+test("doctor handles invalid arguments without echoing flag values", (t) => {
+  const { json } = scratch(t);
+  const result = json(["doctor", "--unknown=private-value"], 2);
+  assert.match(result.error, /--help/);
+  assert.doesNotMatch(result.error, /private-value/);
+});
