@@ -248,3 +248,13 @@ test("doctor never prints invalid client configuration contents", (t) => {
   assert.equal(check(report, "client"), "fail");
   assert.doesNotMatch(JSON.stringify(report), /private-value/);
 });
+
+test("doctor treats missing server URLs as warnings unless strict mode is enabled", (t) => {
+  const { endpoint, update, doctor } = project(t);
+  endpoint.baseUrl = null;
+  update();
+  assert.equal(check(doctor(), "base"), "warn");
+  const report = doctor(1, {}, ["--strict"]);
+  assert.equal(report.strict, true);
+  assert.equal(report.ok, false);
+});
