@@ -240,3 +240,11 @@ test("doctor requires an absolute server argument for clients with another worki
   update();
   assert.equal(check(doctor(1), "client"), "fail");
 });
+
+test("doctor never prints invalid client configuration contents", (t) => {
+  const { write, dir, doctor } = project(t);
+  write(join(dir, "mcp.json"), '{"env": private-value}');
+  const report = doctor(1);
+  assert.equal(check(report, "client"), "fail");
+  assert.doesNotMatch(JSON.stringify(report), /private-value/);
+});
