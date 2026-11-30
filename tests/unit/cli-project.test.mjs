@@ -297,3 +297,12 @@ test("doctor counts unique preapprovals for eligible endpoints", (t) => {
   assert.equal(check(report, "approvals"), "pass");
   assert.match(JSON.stringify(report), /1 of 1/);
 });
+
+test("doctor identifies blocked and unknown approvals without disclosing names", (t) => {
+  const { endpoint, update, doctor } = project(t);
+  endpoint.policy = "block";
+  update();
+  const report = doctor(0, { ASTRAIL_APPROVED_TOOLS: "notes_get,private-value" });
+  assert.equal(check(report, "approvals"), "warn");
+  assert.doesNotMatch(JSON.stringify(report), /notes_get|private-value/);
+});
