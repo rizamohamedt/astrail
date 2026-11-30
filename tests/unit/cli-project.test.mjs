@@ -274,3 +274,10 @@ test("doctor detects unusable base overrides and keeps the URL out of its output
   assert.equal(check(report, "base"), "fail");
   assert.doesNotMatch(JSON.stringify(report), /private-value|hidden/);
 });
+
+test("doctor warns about operations that need a hosted deployment", (t) => {
+  const { endpoint, update, doctor } = project(t);
+  endpoint.requiresAuth = true;
+  update();
+  assert.equal(check(doctor(), "auth"), "warn");
+});
