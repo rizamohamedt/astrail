@@ -267,3 +267,10 @@ test("doctor recognizes a valid override for an unresolved server URL", (t) => {
   assert.equal(check(report, "base"), "pass");
   assert.doesNotMatch(JSON.stringify(report), /127\.0\.0\.1/);
 });
+
+test("doctor detects unusable base overrides and keeps the URL out of its output", (t) => {
+  const { doctor } = project(t);
+  const report = doctor(1, { ASTRAIL_API_BASE_URL: "https://private-value.invalid?query=hidden" });
+  assert.equal(check(report, "base"), "fail");
+  assert.doesNotMatch(JSON.stringify(report), /private-value|hidden/);
+});
