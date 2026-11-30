@@ -313,3 +313,10 @@ test("doctor handles invalid arguments without echoing flag values", (t) => {
   assert.match(result.error, /--help/);
   assert.doesNotMatch(result.error, /private-value/);
 });
+
+test("export needs an explicit project and a known format before creating files", (t) => {
+  const { cwd, json, emit } = project(t);
+  assert.match(json(["export", "--format", "json"], 2).error, /--local/);
+  assert.match(json(emit("pdf", "--out", "reference.pdf"), 2).error, /--format/);
+  assert.deepEqual(readdirSync(cwd), ["astrail-mcp"]);
+});
