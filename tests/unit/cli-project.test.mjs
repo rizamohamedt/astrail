@@ -281,3 +281,10 @@ test("doctor warns about operations that need a hosted deployment", (t) => {
   update();
   assert.equal(check(doctor(), "auth"), "warn");
 });
+
+test("doctor surfaces unsupported parameter locations even in a valid schema", (t) => {
+  const { tool, update, doctor } = project(t);
+  tool.inputSchema.properties.language = { type: "string", "x-astrail-in": "header" };
+  update();
+  assert.equal(check(doctor(), "parameters"), "warn");
+});
