@@ -370,3 +370,10 @@ test("export produces Anthropic tool input schemas with their original constrain
   assert.deepEqual(Object.keys(definition).sort(), ["description", "input_schema", "name"]);
   assert.deepEqual(definition.input_schema.properties.state.enum, ["draft", "done"]);
 });
+
+test("export nests Gemini JSON schemas inside function declarations", (t) => {
+  const { json, emit } = project(t);
+  const [{ functionDeclarations }] = json(emit("gemini"));
+  assert.equal(functionDeclarations[0].name, "notes_get");
+  assert.deepEqual(functionDeclarations[0].parametersJsonSchema.required, ["note_id"]);
+});
