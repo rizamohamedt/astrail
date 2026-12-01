@@ -320,3 +320,8 @@ test("export needs an explicit project and a known format before creating files"
   assert.match(json(emit("pdf", "--out", "reference.pdf"), 2).error, /--format/);
   assert.deepEqual(readdirSync(cwd), ["astrail-mcp"]);
 });
+
+test("export rejects conflicting output paths including their short alias", (t) => {
+  const { json, emit } = project(t);
+  assert.match(json(emit("csv", "--out", "one.csv", "-o", "two.csv"), 2).error, /only once/);
+});
