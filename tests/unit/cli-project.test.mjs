@@ -377,3 +377,15 @@ test("export nests Gemini JSON schemas inside function declarations", (t) => {
   assert.equal(functionDeclarations[0].name, "notes_get");
   assert.deepEqual(functionDeclarations[0].parametersJsonSchema.required, ["note_id"]);
 });
+
+test("export keeps provider tools distinct from the dynamic endpoint inventory", (t) => {
+  const { manifest, update, json, emit } = project(t);
+  const names = ["list_api_endpoints", "get_api_endpoint_schema", "invoke_api_endpoint"];
+  manifest.mode = "dynamic";
+  manifest.tools = names.map((name) => ({ name, inputSchema: { type: "object", properties: {} } }));
+  update();
+  assert.deepEqual(json(emit("openai")).map((tool) => tool.function.name), names);
+  const markdown = json(emit("markdown")).content;
+  assert.match(markdown, /### invoke_api_endpoint/);
+  assert.match(markdown, /### notes_get/);
+});
