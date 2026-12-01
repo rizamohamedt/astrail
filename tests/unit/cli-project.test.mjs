@@ -325,3 +325,15 @@ test("export rejects conflicting output paths including their short alias", (t) 
   const { json, emit } = project(t);
   assert.match(json(emit("csv", "--out", "one.csv", "-o", "two.csv"), 2).error, /only once/);
 });
+
+test("export produces a portable JSON catalog from the manifest alone", (t) => {
+  const { cwd, dir, json, emit } = project(t);
+  rmSync(join(cwd, dir, "mcp.json"));
+  rmSync(join(cwd, dir, "server.cjs"));
+  const data = json(emit("json"));
+  assert.equal(data.name, "Notes API");
+  assert.equal(data.tools[0].name, data.endpoints[0].name);
+  assert.deepEqual(data.endpoints[0].inputSchema.required, ["note_id"]);
+  assert.equal(data.endpoints[0].policy, "allow");
+  assert.doesNotMatch(JSON.stringify(data), /notes\.invalid|x-astrail-|server\.cjs/);
+});
