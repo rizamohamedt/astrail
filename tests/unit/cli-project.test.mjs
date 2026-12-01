@@ -350,3 +350,14 @@ test("export removes internal mappings while preserving nested field names and l
   assert.deepEqual(items.properties, { "x-astrail-name": { type: "string" } });
   assert.deepEqual(items.default, literal);
 });
+
+test("export maps MCP definitions to Chat Completions function tools", (t) => {
+  const { json, emit } = project(t);
+  assert.deepEqual(json(emit("openai")), [{
+    type: "function",
+    function: {
+      name: "notes_get", description: "Get a note",
+      parameters: { type: "object", properties: { note_id: { type: "string" } }, required: ["note_id"] },
+    },
+  }]);
+});
