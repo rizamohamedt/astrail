@@ -337,3 +337,16 @@ test("export produces a portable JSON catalog from the manifest alone", (t) => {
   assert.equal(data.endpoints[0].policy, "allow");
   assert.doesNotMatch(JSON.stringify(data), /notes\.invalid|x-astrail-|server\.cjs/);
 });
+
+test("export removes internal mappings while preserving nested field names and literal values", (t) => {
+  const { tool, update, json, emit } = project(t);
+  const literal = { "x-astrail-name": "value" };
+  tool.inputSchema.properties.items = {
+    type: "array",
+    items: { type: "object", properties: { "x-astrail-name": { type: "string", "x-astrail-in": "body" } }, default: literal },
+  };
+  update();
+  const { items } = json(emit("json")).tools[0].inputSchema.properties.items;
+  assert.deepEqual(items.properties, { "x-astrail-name": { type: "string" } });
+  assert.deepEqual(items.default, literal);
+});
