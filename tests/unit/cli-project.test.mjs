@@ -389,3 +389,14 @@ test("export keeps provider tools distinct from the dynamic endpoint inventory",
   assert.match(markdown, /### invoke_api_endpoint/);
   assert.match(markdown, /### notes_get/);
 });
+
+test("export escapes Markdown tables and shows required fields and auth", (t) => {
+  const { endpoint, update, run, emit } = project(t);
+  endpoint.requiresAuth = true;
+  endpoint.inputSchema.properties.note_id.description = "Key | <id>\nnew line";
+  update();
+  const markdown = run(emit("markdown"));
+  assert.match(markdown, /^# Notes API/);
+  assert.match(markdown, /Hosted credentials required/);
+  assert.ok(markdown.includes("| note_id | string | Yes | Key \\| &lt;id&gt; new line |"));
+});
