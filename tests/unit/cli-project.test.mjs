@@ -361,3 +361,12 @@ test("export maps MCP definitions to Chat Completions function tools", (t) => {
     },
   }]);
 });
+
+test("export produces Anthropic tool input schemas with their original constraints", (t) => {
+  const { tool, update, json, emit } = project(t);
+  tool.inputSchema.properties.state = { type: "string", enum: ["draft", "done"] };
+  update();
+  const [definition] = json(emit("anthropic"));
+  assert.deepEqual(Object.keys(definition).sort(), ["description", "input_schema", "name"]);
+  assert.deepEqual(definition.input_schema.properties.state.enum, ["draft", "done"]);
+});
