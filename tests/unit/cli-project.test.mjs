@@ -409,3 +409,10 @@ test("export quotes commas and double quotes in CSV and uses CRLF records", (t) 
   assert.match(csv, /^name,method,path,policy,requires_auth,required_arguments,description\r\n/);
   assert.ok(csv.endsWith(',"note_id","Fetch ""a,b"""\r\n'));
 });
+
+test("export preserves formula-like CSV descriptions as literal text", (t) => {
+  const { endpoint, update, run, emit } = project(t);
+  endpoint.description = " =1+1";
+  update();
+  assert.ok(run(emit("csv")).includes("\"' =1+1\""));
+});
