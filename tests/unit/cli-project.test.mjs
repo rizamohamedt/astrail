@@ -400,3 +400,12 @@ test("export escapes Markdown tables and shows required fields and auth", (t) =>
   assert.match(markdown, /Hosted credentials required/);
   assert.ok(markdown.includes("| note_id | string | Yes | Key \\| &lt;id&gt; new line |"));
 });
+
+test("export quotes commas and double quotes in CSV and uses CRLF records", (t) => {
+  const { endpoint, update, run, emit } = project(t);
+  endpoint.description = 'Fetch "a,b"';
+  update();
+  const csv = run(emit("csv"));
+  assert.match(csv, /^name,method,path,policy,requires_auth,required_arguments,description\r\n/);
+  assert.ok(csv.endsWith(',"note_id","Fetch ""a,b"""\r\n'));
+});
