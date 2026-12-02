@@ -416,3 +416,9 @@ test("export preserves formula-like CSV descriptions as literal text", (t) => {
   update();
   assert.ok(run(emit("csv")).includes("\"' =1+1\""));
 });
+
+test("export wraps textual stdout with metadata only when requested", (t) => {
+  const { json, run, emit } = project(t);
+  const args = emit("markdown", "--out", "-");
+  assert.deepEqual(json(args), { format: "markdown", content: run(args) });
+});
