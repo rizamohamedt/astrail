@@ -422,3 +422,12 @@ test("export wraps textual stdout with metadata only when requested", (t) => {
   const args = emit("markdown", "--out", "-");
   assert.deepEqual(json(args), { format: "markdown", content: run(args) });
 });
+
+test("export creates parent directories and keeps the JSON receipt out of the file", (t) => {
+  const { json, run, emit, cwd, read } = project(t);
+  const path = "reference/api.md";
+  assert.deepEqual(json(emit("markdown", "-o", path)), {
+    status: "exported", format: "markdown", file: join(cwd, path),
+  });
+  assert.equal(read(path), run(emit("markdown")));
+});
