@@ -41,3 +41,13 @@ Without `--local`, the command looks for `./astrail-mcp` and checks the syntax o
 | `parameters` | Review header and cookie inputs. Local calls support path, query and JSON body arguments. |
 
 The JSON report contains `ok`, `strict` and `checks`. Each check has an `id`, `status` and `detail`. A failed check exits 1. Warnings also exit 1 with `--strict`. Invalid command arguments exit 2.
+
+### Export the operation reference
+
+```sh
+npx astrail export --local astrail-mcp --format markdown -o docs/notes.md
+npx astrail export --local astrail-mcp --format csv -o reports/operations.csv
+npx astrail export --local astrail-mcp --format json
+```
+
+Each export reads `astrail.json`. Markdown includes argument tables, access policies and authentication requirements. CSV gives one row per operation. JSON includes the exposed tools and the full list of endpoint schemas. Exports omit server URL fields and internal routing annotations. Review your own descriptions, schema examples and defaults before sharing them.
