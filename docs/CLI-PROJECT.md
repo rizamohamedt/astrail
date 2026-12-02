@@ -51,3 +51,17 @@ npx astrail export --local astrail-mcp --format json
 ```
 
 Each export reads `astrail.json`. Markdown includes argument tables, access policies and authentication requirements. CSV gives one row per operation. JSON includes the exposed tools and the full list of endpoint schemas. Exports omit server URL fields and internal routing annotations. Review your own descriptions, schema examples and defaults before sharing them.
+
+### Export function declarations
+
+```sh
+npx astrail export --local astrail-mcp --format openai -o tools.json
+```
+
+| Format | Output |
+| --- | --- |
+| `openai` | A Chat Completions tool array with nested `function` definitions |
+| `anthropic` | A Messages tool array with `input_schema` on each definition |
+| `gemini` | A tool array with `functionDeclarations` using `parametersJsonSchema` |
+
+These formats describe the tools the generated server exposes. In dynamic mode this means three catalog tools. For an individual function per operation, generate with `--mode static` first. Your application still needs to handle tool calls. Check the provider’s supported schema features before sending a large or complex specification.
