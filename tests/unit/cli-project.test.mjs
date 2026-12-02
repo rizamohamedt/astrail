@@ -431,3 +431,11 @@ test("export creates parent directories and keeps the JSON receipt out of the fi
   });
   assert.equal(read(path), run(emit("markdown")));
 });
+
+test("export refuses to replace existing generated files", (t) => {
+  const { dir, json, emit, read } = project(t);
+  const path = join(dir, "astrail.json");
+  const before = read(path);
+  assert.match(json(emit("openai", "--out", path), 2).error, /already exists/);
+  assert.equal(read(path), before);
+});
