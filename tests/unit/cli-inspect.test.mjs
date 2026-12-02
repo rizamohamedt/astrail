@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { diagnosticOptions, shouldFail } from "../../bin/lib/inspect.mjs";
+import { formatInspection, formatLint, inspectManifest, lintManifest } from "../../bin/lib/inspect-report.mjs";
+
+function api(endpoints, warnings = []) {
+  const tools = endpoints.map(({ name }) => ({ name }));
+  return { manifest: { name: "Notes", version: "1.0", mode: "static", tools, endpoints }, warnings };
+}
+
+function endpoint(changes = {}) {
+  return {
+    name: "notes_list", path: "/notes", method: "GET", policy: "allow", requiresAuth: false, resource: "notes",
+    description: "Read · GET /notes · List notes", operationId: "listNotes", baseUrl: "https://example.test",
+    inputSchema: { type: "object", properties: {} }, ...changes,
+  };
+}
+
+function parameter(source, properties = {}, required = false) {
+  return {
+    type: "object",
+    properties: { project_id: { "x-astrail-in": source, "x-astrail-name": "projectId", type: "string", ...properties } },
+    required: required ? ["project_id"] : [],
+  };
+}
+
+function check(changes) {
+  return lintManifest(api([endpoint(changes)])).findings;
+}
+
+test("summarize independent policy, authentication and server counts", () => {
+  const report = inspectManifest(api([
+    endpoint(),
+    endpoint({ method: "POST", name: "notes_create", policy: "approval", requiresAuth: true }),
+    endpoint({ method: "DELETE", name: "notes_remove", policy: "block", baseUrl: null }),
+  ]));
+  assert.deepEqual(report.summary, {
+    operations: 3, tools: 3, policies: { allow: 1, approval: 1, block: 1 }, requiresAuth: 1, missingBaseUrl: 1,
+  });
+});
