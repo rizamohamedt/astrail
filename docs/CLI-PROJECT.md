@@ -65,3 +65,9 @@ npx astrail export --local astrail-mcp --format openai -o tools.json
 | `gemini` | A tool array with `functionDeclarations` using `parametersJsonSchema` |
 
 These formats describe the tools the generated server exposes. In dynamic mode this means three catalog tools. For an individual function per operation, generate with `--mode static` first. Your application still needs to handle tool calls. Check the provider’s supported schema features before sending a large or complex specification.
+
+### Send exports to files or pipelines
+
+Omit `--out` or pass `-o -` to write to stdout. For a file, `--out` creates missing parent directories and refuses to replace an existing destination.
+
+With `--json`, file writes return a receipt on stdout. Markdown and CSV sent to stdout become a JSON object with `format` and `content`. JSON catalogs and function arrays retain their original shape. Command errors go to stderr and exit 2.
