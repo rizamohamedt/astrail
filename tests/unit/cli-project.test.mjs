@@ -439,3 +439,11 @@ test("export refuses to replace existing generated files", (t) => {
   assert.match(json(emit("openai", "--out", path), 2).error, /already exists/);
   assert.equal(read(path), before);
 });
+
+test("export validates the manifest before creating an output directory", (t) => {
+  const { manifest, update, cwd, json, emit } = project(t);
+  manifest.endpoints = [];
+  update();
+  assert.match(json(emit("json", "--out", "bad/api.json"), 2).error, /endpoints/);
+  assert.deepEqual(readdirSync(cwd), ["astrail-mcp"]);
+});
