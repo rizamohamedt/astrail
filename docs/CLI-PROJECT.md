@@ -18,3 +18,26 @@ npx astrail generate specs/notes.yaml --dry-run
 ```
 
 `init` creates missing parent directories. It writes JSON by default to `openapi.json` and accepts `.json`, `.yaml` or `.yml` for a custom path. Existing files stay untouched. The JSON receipt includes `file`, `format` and a `next` array of arguments for a preview.
+
+### Diagnose a local server
+
+```sh
+npx astrail doctor
+npx astrail doctor --local astrail-mcp --strict --json
+```
+
+`doctor` checks the Node runtime, tool mappings, endpoint policies, server URLs and approval settings. It verifies that `server.cjs` exists and has content and that `mcp.json` points to the correct absolute path. All checks run offline. No server starts and no endpoint receives a request.
+
+Without `--local`, the command looks for `./astrail-mcp` and checks the syntax of `ASTRAIL_MCP_ENDPOINT` if set. It skips a missing default directory. Use `--local DIR` to require a specific project and ignore hosted settings. Reports omit URL values, credentials and file contents.
+
+### Act on a diagnostic
+
+| Check | Action |
+| --- | --- |
+| `client` | If you moved the project, back up manual edits, rerun generation with the original options and `--force`, then update your MCP client. |
+| `base` | Supply a plain HTTP or HTTPS URL in `ASTRAIL_API_BASE_URL` for relative or templated server URLs. The override applies to every operation. |
+| `approvals` | Review the endpoint names in `ASTRAIL_APPROVED_TOOLS`. A blocked operation stays blocked. |
+| `auth` | Use a hosted deployment for operations that require credentials. |
+| `parameters` | Review header and cookie inputs. Local calls support path, query and JSON body arguments. |
+
+The JSON report contains `ok`, `strict` and `checks`. Each check has an `id`, `status` and `detail`. A failed check exits 1. Warnings also exit 1 with `--strict`. Invalid command arguments exit 2.
