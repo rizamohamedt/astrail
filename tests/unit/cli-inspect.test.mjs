@@ -98,3 +98,9 @@ test("report ambiguous operation ids against the first sorted route", () => {
   assert.equal(finding.location, "GET /notes");
   assert.match(finding.message, /GET \/drafts/);
 });
+
+test("exclude compiler access labels from operation documentation", () => {
+  const [issue] = check({ description: "Read · GET /notes" });
+  assert.equal(issue.code, "missing_description");
+  assert.equal(issue.tool, "notes_list");
+});
