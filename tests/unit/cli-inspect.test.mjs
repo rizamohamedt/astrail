@@ -62,3 +62,10 @@ test("sort route output consistently and retain compiler notices", () => {
   assert.deepEqual(report.endpoints.map((item) => item.location), ["GET /drafts", "GET /notes"]);
   assert.match(formatInspection(report), /HEAD \/notes/);
 });
+
+test("accept a documented operation with a valid parameter mapping", () => {
+  const valid = endpoint({ path: "/notes/{projectId}", inputSchema: parameter("path", {}, true) });
+  const result = lintManifest(api([valid]));
+  assert.deepEqual(result.summary, { operations: 1, warnings: 0, errors: 0 });
+  assert.deepEqual(result.findings, []);
+});
