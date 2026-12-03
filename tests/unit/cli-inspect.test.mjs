@@ -77,3 +77,9 @@ test("report empty APIs and explain which disabled operation was skipped", () =>
   ]);
   assert.match(formatLint(result), /enabled operation/);
 });
+
+test("locate unsupported content notices for paths containing dots", () => {
+  const result = lintManifest(api([endpoint()], ["Skipped POST /v2.1/notes.json. The local server supports only JSON request bodies."]));
+  assert.equal(result.findings[0].location, "POST /v2.1/notes.json");
+  assert.equal(result.summary.warnings, 1);
+});
