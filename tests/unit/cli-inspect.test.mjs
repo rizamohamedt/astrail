@@ -56,3 +56,9 @@ test("separate catalog tools from dynamic endpoint ids", () => {
   assert.equal(report.endpoints[0].tool, "notes_list");
   assert.match(formatInspection(report), /Catalog tools.*invoke_api_endpoint/);
 });
+
+test("sort route output consistently and retain compiler notices", () => {
+  const report = inspectManifest(api([endpoint(), endpoint({ path: "/drafts" })], ["Skipped unsupported operation HEAD /notes."]));
+  assert.deepEqual(report.endpoints.map((item) => item.location), ["GET /drafts", "GET /notes"]);
+  assert.match(formatInspection(report), /HEAD \/notes/);
+});
