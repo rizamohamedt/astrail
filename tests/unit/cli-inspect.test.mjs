@@ -83,3 +83,10 @@ test("locate unsupported content notices for paths containing dots", () => {
   assert.equal(result.findings[0].location, "POST /v2.1/notes.json");
   assert.equal(result.summary.warnings, 1);
 });
+
+test("warn on missing operation ids that can produce unstable names", () => {
+  const [issue] = check({ operationId: null });
+  assert.equal(issue.severity, "warning");
+  assert.equal(issue.code, "missing_operation_id");
+  assert.match(issue.message, /operationId/);
+});
