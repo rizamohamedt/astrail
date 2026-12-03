@@ -90,3 +90,11 @@ test("warn on missing operation ids that can produce unstable names", () => {
   assert.equal(issue.code, "missing_operation_id");
   assert.match(issue.message, /operationId/);
 });
+
+test("report ambiguous operation ids against the first sorted route", () => {
+  const result = lintManifest(api([endpoint(), endpoint({ path: "/drafts", operationId: "LISTNOTES" })]));
+  const [finding] = result.findings;
+  assert.equal(finding.code, "duplicate_operation_id");
+  assert.equal(finding.location, "GET /notes");
+  assert.match(finding.message, /GET \/drafts/);
+});
