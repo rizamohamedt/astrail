@@ -104,3 +104,9 @@ test("exclude compiler access labels from operation documentation", () => {
   assert.equal(issue.code, "missing_description");
   assert.equal(issue.tool, "notes_list");
 });
+
+test("make a missing server URL actionable once per operation", () => {
+  const report = lintManifest(api([endpoint({ baseUrl: null })], ["Set ASTRAIL_API_BASE_URL before calling operations without an absolute server URL."]));
+  assert.equal(report.findings.length, 1);
+  assert.match(report.findings[0].message, /ASTRAIL_API_BASE_URL/);
+});
