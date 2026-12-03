@@ -46,3 +46,13 @@ test("display the original request name for renamed required inputs", () => {
   ]);
   assert.match(formatInspection(report), /project_id  string  required  query projectId/);
 });
+
+test("separate catalog tools from dynamic endpoint ids", () => {
+  const doc = api([endpoint()]);
+  doc.manifest.mode = "dynamic";
+  doc.manifest.tools = ["list_api_endpoints", "get_api_endpoint_schema", "invoke_api_endpoint"].map((name) => ({ name }));
+  const report = inspectManifest(doc);
+  assert.equal(report.summary.tools, 3);
+  assert.equal(report.endpoints[0].tool, "notes_list");
+  assert.match(formatInspection(report), /Catalog tools.*invoke_api_endpoint/);
+});
