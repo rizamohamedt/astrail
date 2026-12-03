@@ -69,3 +69,11 @@ test("accept a documented operation with a valid parameter mapping", () => {
   assert.deepEqual(result.summary, { operations: 1, warnings: 0, errors: 0 });
   assert.deepEqual(result.findings, []);
 });
+
+test("report empty APIs and explain which disabled operation was skipped", () => {
+  const result = lintManifest(api([], ["Skipped disabled operation GET /notes."]));
+  assert.deepEqual(result.findings.map((finding) => [finding.code, finding.location]), [
+    ["empty_api", "#/paths"], ["skipped_operation", "GET /notes"],
+  ]);
+  assert.match(formatLint(result), /enabled operation/);
+});
