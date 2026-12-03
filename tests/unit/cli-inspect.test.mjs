@@ -38,3 +38,11 @@ test("summarize independent policy, authentication and server counts", () => {
     operations: 3, tools: 3, policies: { allow: 1, approval: 1, block: 1 }, requiresAuth: 1, missingBaseUrl: 1,
   });
 });
+
+test("display the original request name for renamed required inputs", () => {
+  const report = inspectManifest(api([endpoint({ inputSchema: parameter("query", {}, true) })]));
+  assert.deepEqual(report.endpoints[0].arguments, [
+    { name: "project_id", wireName: "projectId", required: true, in: "query", type: "string" },
+  ]);
+  assert.match(formatInspection(report), /project_id  string  required  query projectId/);
+});
