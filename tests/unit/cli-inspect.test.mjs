@@ -159,3 +159,10 @@ test("reject missing diff input and attempts to consume stdin twice", () => {
   assert.throws(() => diagnosticOptions("diff", ["-", "-"]), /stdin/);
   assert.deepEqual(diagnosticOptions("diff", ["a.yaml", "-", "--json"]).files, ["a.yaml", "-"]);
 });
+
+test("reject unknown checks and accidental flag reuse", () => {
+  assert.throws(() => diagnosticOptions("inspect", ["a.json", "--strict"]), /strict/);
+  assert.throws(() => diagnosticOptions("diff", ["a", "b", "--fail-on", "all"]), /--fail-on/);
+  assert.throws(() => diagnosticOptions("lint", ["a", "--strict", "--strict"]), /only once/);
+  assert.throws(() => diagnosticOptions("lint", ["a", "--mode=code"]), /--mode/);
+});
