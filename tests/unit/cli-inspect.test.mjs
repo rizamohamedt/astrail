@@ -153,3 +153,9 @@ test("warn when a required body has no argument mapping", () => {
   const [finding] = check({ method: "POST", bodyRequired: true });
   assert.equal(finding.code, "missing_body_schema");
 });
+
+test("reject missing diff input and attempts to consume stdin twice", () => {
+  assert.throws(() => diagnosticOptions("diff", ["a.yaml"]), /old and new/);
+  assert.throws(() => diagnosticOptions("diff", ["-", "-"]), /stdin/);
+  assert.deepEqual(diagnosticOptions("diff", ["a.yaml", "-", "--json"]).files, ["a.yaml", "-"]);
+});
