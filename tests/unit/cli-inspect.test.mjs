@@ -136,3 +136,9 @@ test("distinguish a required header from an optional cookie", () => {
   assert.equal(header.severity, "error");
   assert.equal(cookie.severity, "warning");
 });
+
+test("reject query arrays with object elements while retaining scalar lists", () => {
+  const query = (type) => check({ inputSchema: parameter("query", { type: "array", items: { type } }, true) });
+  assert.equal(query("object")[0].code, "unsupported_argument");
+  assert.deepEqual(query("string"), []);
+});
