@@ -148,3 +148,8 @@ test("flag a required get body and explain how to map it", () => {
   assert.equal(finding.severity, "error");
   assert.match(finding.message, /query parameters/);
 });
+
+test("warn when a required body has no argument mapping", () => {
+  const [finding] = check({ method: "POST", bodyRequired: true });
+  assert.equal(finding.code, "missing_body_schema");
+});
