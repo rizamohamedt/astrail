@@ -166,3 +166,12 @@ test("reject unknown checks and accidental flag reuse", () => {
   assert.throws(() => diagnosticOptions("lint", ["a", "--strict", "--strict"]), /only once/);
   assert.throws(() => diagnosticOptions("lint", ["a", "--mode=code"]), /--mode/);
 });
+
+test("gate changes with breaking, any and never fail modes", () => {
+  const summary = { total: 2, breaking: 0 };
+  const opts = diagnosticOptions("diff", ["before.json", "after.yaml"]);
+  assert.equal(shouldFail("diff", summary, opts), false);
+  assert.equal(shouldFail("diff", summary, { "fail-on": "any" }), true);
+  assert.equal(shouldFail("diff", { ...summary, breaking: 1 }, { "fail-on": "never" }), false);
+  assert.equal(shouldFail("diff", { ...summary, breaking: 1 }, opts), true);
+});
