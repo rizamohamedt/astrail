@@ -116,3 +116,10 @@ test("explain when operations need a hosted runtime", () => {
   assert.equal(finding.code, "requires_auth");
   assert.equal(finding.severity, "warning");
 });
+
+test("catch missing and unused path mappings together", () => {
+  const issues = check({ path: "/notes/{id}", inputSchema: parameter("path", {}, true) });
+  assert.deepEqual(issues.map((issue) => issue.code), ["unused_path_parameter", "missing_path_parameter"]);
+  assert.match(issues[0].location, /#\/properties\/project_id$/);
+  assert.match(issues[1].message, /\{id\}/);
+});
