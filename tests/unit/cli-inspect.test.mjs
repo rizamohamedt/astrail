@@ -142,3 +142,9 @@ test("reject query arrays with object elements while retaining scalar lists", ()
   assert.equal(query("object")[0].code, "unsupported_argument");
   assert.deepEqual(query("string"), []);
 });
+
+test("flag a required get body and explain how to map it", () => {
+  const [finding] = check({ inputSchema: parameter("body", {}, true) });
+  assert.equal(finding.severity, "error");
+  assert.match(finding.message, /query parameters/);
+});
