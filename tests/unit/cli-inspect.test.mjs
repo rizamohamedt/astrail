@@ -129,3 +129,10 @@ test("reject optional placeholders that a caller cannot omit", () => {
   assert.equal(issue.code, "optional_path_parameter");
   assert.equal(issue.severity, "error");
 });
+
+test("distinguish a required header from an optional cookie", () => {
+  const [header] = check({ inputSchema: parameter("header", {}, true) });
+  const [cookie] = check({ inputSchema: parameter("cookie") });
+  assert.equal(header.severity, "error");
+  assert.equal(cookie.severity, "warning");
+});
