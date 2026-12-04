@@ -110,3 +110,9 @@ test("make a missing server URL actionable once per operation", () => {
   assert.equal(report.findings.length, 1);
   assert.match(report.findings[0].message, /ASTRAIL_API_BASE_URL/);
 });
+
+test("explain when operations need a hosted runtime", () => {
+  const [finding] = check({ requiresAuth: true });
+  assert.equal(finding.code, "requires_auth");
+  assert.equal(finding.severity, "warning");
+});
