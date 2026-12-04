@@ -123,3 +123,9 @@ test("catch missing and unused path mappings together", () => {
   assert.match(issues[0].location, /#\/properties\/project_id$/);
   assert.match(issues[1].message, /\{id\}/);
 });
+
+test("reject optional placeholders that a caller cannot omit", () => {
+  const [issue] = check({ path: "/notes/{projectId}", inputSchema: parameter("path") });
+  assert.equal(issue.code, "optional_path_parameter");
+  assert.equal(issue.severity, "error");
+});
