@@ -41,3 +41,10 @@ test("identify route replacements by method and path even with an unchanged oper
     ["POST /tickets", "endpoint_added", "compatible"],
   ]);
 });
+
+test("report removal of the last enabled route with its previous tool name", () => {
+  const report = diffManifests({ endpoints: [endpoint()] }, { endpoints: [] });
+  assert.equal(report.summary.breaking, 1);
+  assert.equal(report.changes[0].tool, "help_list_tickets");
+  assert.match(formatDiff(report), /Migrate callers/);
+});
