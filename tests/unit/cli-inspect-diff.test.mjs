@@ -48,3 +48,11 @@ test("report removal of the last enabled route with its previous tool name", () 
   assert.equal(report.changes[0].tool, "help_list_tickets");
   assert.match(formatDiff(report), /Migrate callers/);
 });
+
+test("flag switches from direct tools to the dynamic catalog", () => {
+  const route = endpoint();
+  const { changes } = diffManifests({ mode: "static", endpoints: [route] }, { mode: "dynamic", endpoints: [route] });
+  assert.equal(changes[0].code, "mode_changed");
+  assert.equal(changes[0].severity, "breaking");
+  assert.match(changes[0].message, /--mode/);
+});
