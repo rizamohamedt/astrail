@@ -70,3 +70,10 @@ test("surface operation id changes that normalize to the same tool", () => {
   assert.deepEqual(changes.map((c) => c.code), ["operation_id_changed"]);
   assert.equal(changes[0].severity, "breaking");
 });
+
+test("treat a changed service destination as a review and a lost destination as breaking", () => {
+  const [moved] = compare({}, { baseUrl: "https://example.test/v2" });
+  assert.equal(moved.code, "base_url_changed");
+  assert.equal(moved.severity, "review");
+  assert.equal(compare({}, { baseUrl: null })[0].severity, "breaking");
+});
