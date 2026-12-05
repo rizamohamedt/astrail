@@ -77,3 +77,9 @@ test("treat a changed service destination as a review and a lost destination as 
   assert.equal(moved.severity, "review");
   assert.equal(compare({}, { baseUrl: null })[0].severity, "breaking");
 });
+
+test("distinguish policy tightening from a generated description prefix", () => {
+  const changes = compare({}, { policy: "approval", description: "Approval required · GET /tickets · List tickets" });
+  assert.deepEqual(changes.map((c) => [c.code, c.severity]), [["policy_changed", "breaking"]]);
+  assert.equal(compare({ policy: "block" }, { policy: "approval" })[0].severity, "compatible");
+});
