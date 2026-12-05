@@ -56,3 +56,11 @@ test("flag switches from direct tools to the dynamic catalog", () => {
   assert.equal(changes[0].severity, "breaking");
   assert.match(changes[0].message, /--mode/);
 });
+
+test("show both generated names when a client must rename a tool", () => {
+  const [change] = compare({}, { name: "desk_list_tickets" });
+  assert.equal(change.code, "tool_renamed");
+  assert.equal(change.before, "help_list_tickets");
+  assert.equal(change.after, "desk_list_tickets");
+  assert.equal(change.severity, "breaking");
+});
