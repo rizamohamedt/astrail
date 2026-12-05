@@ -83,3 +83,10 @@ test("distinguish policy tightening from a generated description prefix", () => 
   assert.deepEqual(changes.map((c) => [c.code, c.severity]), [["policy_changed", "breaking"]]);
   assert.equal(compare({ policy: "block" }, { policy: "approval" })[0].severity, "compatible");
 });
+
+test("flag new authentication requirements and allow their removal", () => {
+  const [change] = compare({}, { requiresAuth: true });
+  assert.equal(change.code, "auth_changed");
+  assert.equal(change.severity, "breaking");
+  assert.equal(compare({ requiresAuth: true }, {})[0].severity, "compatible");
+});
