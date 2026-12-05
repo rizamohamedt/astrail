@@ -33,3 +33,11 @@ test("ignore route order and version bumps without tool changes", () => {
   assert.deepEqual(report.summary, { total: 0, breaking: 0, compatible: 0, review: 0 });
   assert.match(formatDiff(report), /No changes/);
 });
+
+test("identify route replacements by method and path even with an unchanged operation id", () => {
+  const result = compare({}, { method: "POST" });
+  assert.deepEqual(result.map((c) => [c.location, c.code, c.severity]), [
+    ["GET /tickets", "endpoint_removed", "breaking"],
+    ["POST /tickets", "endpoint_added", "compatible"],
+  ]);
+});
