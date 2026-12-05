@@ -64,3 +64,9 @@ test("show both generated names when a client must rename a tool", () => {
   assert.equal(change.after, "desk_list_tickets");
   assert.equal(change.severity, "breaking");
 });
+
+test("surface operation id changes that normalize to the same tool", () => {
+  const changes = compare({}, { operationId: "list_tickets" });
+  assert.deepEqual(changes.map((c) => c.code), ["operation_id_changed"]);
+  assert.equal(changes[0].severity, "breaking");
+});
