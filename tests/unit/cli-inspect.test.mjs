@@ -175,3 +175,11 @@ test("gate changes with breaking, any and never fail modes", () => {
   assert.equal(shouldFail("diff", { ...summary, breaking: 1 }, { "fail-on": "never" }), false);
   assert.equal(shouldFail("diff", { ...summary, breaking: 1 }, opts), true);
 });
+
+test("gate lint warnings only in strict mode while preserving errors", () => {
+  const report = { warnings: 1, errors: 0 };
+  assert.equal(shouldFail("lint", report, {}), false);
+  assert.equal(shouldFail("lint", report, { strict: true }), true);
+  assert.equal(shouldFail("lint", { warnings: 0, errors: 1 }, {}), true);
+  assert.equal(shouldFail("inspect", { warnings: 3 }, {}), false);
+});
