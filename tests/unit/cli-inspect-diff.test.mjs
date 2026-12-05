@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { diffManifests, formatDiff } from "../../bin/lib/inspect-diff.mjs";
+
+function endpoint(changes = {}) {
+  return {
+    method: "GET", path: "/tickets", operationId: "listTickets", name: "help_list_tickets",
+    requiresAuth: false, policy: "allow", baseUrl: "https://example.test/v1",
+    description: "Read · GET /tickets · List tickets",
+    inputSchema: { type: "object", properties: {} }, ...changes,
+  };
+}
+
+function compare(oldFields, newFields) {
+  return diffManifests(
+    { endpoints: [endpoint(oldFields)], mode: "static" },
+    { endpoints: [endpoint(newFields)], mode: "static" },
+  ).changes;
+}
+
+function input(properties, required = []) {
+  return { inputSchema: { type: "object", properties, required } };
+}
+
+function field(before, after) {
+  return compare(input({ limit: before }), input({ limit: after }));
+}
+
+test("ignore route order and version bumps without tool changes", () => {
+  const a = endpoint();
+  const b = endpoint({ path: "/agents", name: "list_agents" });
+  const report = diffManifests({ endpoints: [a, b], version: "1" }, { endpoints: [b, a], version: "2" });
+  assert.deepEqual(report.summary, { total: 0, breaking: 0, compatible: 0, review: 0 });
+  assert.match(formatDiff(report), /No changes/);
+});
