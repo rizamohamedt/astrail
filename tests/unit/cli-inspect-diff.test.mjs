@@ -147,3 +147,9 @@ test("identify replacements and pure expansions of enum choices", () => {
   assert.equal(field(choices, { enum: ["new", "closed"] })[0].code, "enum_restricted");
   assert.equal(field(choices, { enum: ["new", "open", "closed"] })[0].code, "enum_expanded");
 });
+
+test("compare constant inputs as one allowed value including false", () => {
+  assert.equal(field({}, { const: false })[0].severity, "breaking");
+  assert.deepEqual(field({ const: false }, { enum: [false] }), []);
+  assert.equal(field({ const: false }, {})[0].severity, "compatible");
+});
