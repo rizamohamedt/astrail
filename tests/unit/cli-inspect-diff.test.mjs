@@ -90,3 +90,10 @@ test("flag new authentication requirements and allow their removal", () => {
   assert.equal(change.severity, "breaking");
   assert.equal(compare({ requiresAuth: true }, {})[0].severity, "compatible");
 });
+
+test("request review when the operation summary changes", () => {
+  const [change] = compare({}, { description: "Read · GET /tickets · List active tickets" });
+  assert.equal(change.code, "description_changed");
+  assert.equal(change.severity, "review");
+  assert.equal(change.after, "List active tickets");
+});
