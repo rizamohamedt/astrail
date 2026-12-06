@@ -140,3 +140,10 @@ test("ignore nullable type order and detect removal of null", () => {
   assert.deepEqual(field(old, { type: ["null", "string"] }), []);
   assert.equal(field(old, { type: "string" })[0].severity, "breaking");
 });
+
+test("identify replacements and pure expansions of enum choices", () => {
+  const choices = { enum: ["new", "open"] };
+  assert.deepEqual(field(choices, { enum: ["open", "new"] }), []);
+  assert.equal(field(choices, { enum: ["new", "closed"] })[0].code, "enum_restricted");
+  assert.equal(field(choices, { enum: ["new", "open", "closed"] })[0].code, "enum_expanded");
+});
