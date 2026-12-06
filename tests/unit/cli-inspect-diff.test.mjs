@@ -118,3 +118,12 @@ test("report dropped optional fields because existing callers can still send the
   assert.equal(change.code, "argument_removed");
   assert.equal(change.severity, "breaking");
 });
+
+test("escape nested field names inside array item pointers", () => {
+  const make = (required) => input({ rows: { type: "array", items: {
+    type: "object", properties: { "key~/id": { type: "string" } }, required,
+  } } });
+  const [change] = compare(make([]), make(["key~/id"]));
+  assert.equal(change.location, "GET /tickets#/properties/rows/items/properties/key~0~1id");
+  assert.equal(change.severity, "breaking");
+});
