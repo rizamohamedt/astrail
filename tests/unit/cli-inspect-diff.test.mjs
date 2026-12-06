@@ -134,3 +134,9 @@ test("recognize the integer subset of numeric inputs in both directions", () => 
   assert.equal(field(number, integer)[0].severity, "breaking");
   assert.equal(field(integer, number)[0].severity, "compatible");
 });
+
+test("ignore nullable type order and detect removal of null", () => {
+  const old = { type: ["string", "null"] };
+  assert.deepEqual(field(old, { type: ["null", "string"] }), []);
+  assert.equal(field(old, { type: "string" })[0].severity, "breaking");
+});
