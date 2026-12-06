@@ -97,3 +97,10 @@ test("request review when the operation summary changes", () => {
   assert.equal(change.severity, "review");
   assert.equal(change.after, "List active tickets");
 });
+
+test("classify a newly required input separately from an optional addition", () => {
+  const result = compare({}, input({ page: { type: "integer" }, team: { type: "string" } }, ["team"]));
+  assert.deepEqual(result.map((c) => [c.code, c.severity]), [
+    ["optional_argument_added", "compatible"], ["required_argument_added", "breaking"],
+  ]);
+});
