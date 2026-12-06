@@ -127,3 +127,10 @@ test("escape nested field names inside array item pointers", () => {
   assert.equal(change.location, "GET /tickets#/properties/rows/items/properties/key~0~1id");
   assert.equal(change.severity, "breaking");
 });
+
+test("recognize the integer subset of numeric inputs in both directions", () => {
+  const number = { type: "number" };
+  const integer = { type: "integer" };
+  assert.equal(field(number, integer)[0].severity, "breaking");
+  assert.equal(field(integer, number)[0].severity, "compatible");
+});
