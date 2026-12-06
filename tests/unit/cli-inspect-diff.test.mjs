@@ -112,3 +112,9 @@ test("detect an existing argument becoming mandatory and then optional", () => {
   assert.equal(compare(optional, required)[0].code, "argument_required");
   assert.equal(compare(required, optional)[0].code, "argument_optional");
 });
+
+test("report dropped optional fields because existing callers can still send them", () => {
+  const [change] = compare(input({ state: { type: "string" } }), {});
+  assert.equal(change.code, "argument_removed");
+  assert.equal(change.severity, "breaking");
+});
