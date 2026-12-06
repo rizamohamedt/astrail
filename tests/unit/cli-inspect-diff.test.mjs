@@ -153,3 +153,10 @@ test("compare constant inputs as one allowed value including false", () => {
   assert.deepEqual(field({ const: false }, { enum: [false] }), []);
   assert.equal(field({ const: false }, {})[0].severity, "compatible");
 });
+
+test("normalize numeric exclusive bounds across openapi versions", () => {
+  const old = { minimum: 1, exclusiveMinimum: true };
+  assert.deepEqual(field(old, { exclusiveMinimum: 1 }), []);
+  assert.equal(field({ minimum: 1 }, old)[0].code, "bound_tightened");
+  assert.equal(field(old, { minimum: 1 })[0].code, "bound_relaxed");
+});
