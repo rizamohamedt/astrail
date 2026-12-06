@@ -104,3 +104,11 @@ test("classify a newly required input separately from an optional addition", () 
     ["optional_argument_added", "compatible"], ["required_argument_added", "breaking"],
   ]);
 });
+
+test("detect an existing argument becoming mandatory and then optional", () => {
+  const props = { state: { type: "string" } };
+  const required = input(props, ["state"]);
+  const optional = input(props);
+  assert.equal(compare(optional, required)[0].code, "argument_required");
+  assert.equal(compare(required, optional)[0].code, "argument_optional");
+});
