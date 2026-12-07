@@ -180,3 +180,8 @@ test("request review when two input patterns cannot be ordered", () => {
   assert.equal(change.severity, "review");
   assert.match(change.message, /pattern/);
 });
+
+test("flag closing previously open nested objects", () => {
+  assert.equal(field({ type: "object" }, { type: "object", additionalProperties: false })[0].severity, "breaking");
+  assert.deepEqual(field({}, { additionalProperties: true }), []);
+});
