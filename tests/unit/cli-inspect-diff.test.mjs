@@ -168,3 +168,9 @@ test("distinguish stricter size limits from removed minimum lengths", () => {
   ]);
   assert.deepEqual(field({}, { minItems: 0 }), []);
 });
+
+test("check multiple constraints by whether former values remain valid", () => {
+  assert.equal(field({ multipleOf: 10 }, { multipleOf: 5 })[0].severity, "compatible");
+  assert.equal(field({ multipleOf: 0.3 }, { multipleOf: 0.1 })[0].severity, "compatible");
+  assert.equal(field({ multipleOf: 10 }, { multipleOf: 6 })[0].severity, "breaking");
+});
