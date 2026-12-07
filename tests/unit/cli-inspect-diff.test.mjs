@@ -192,3 +192,11 @@ test("detect wire name and parameter source changes with stable argument names",
   assert.deepEqual(field(a, b).map((item) => item.before), ["query", "pageSize"]);
   assert.equal(field(a, b).every((item) => item.severity === "breaking"), true);
 });
+
+test("identify body serialization and content type changes", () => {
+  const previous = { method: "POST", bodyMode: "object", contentType: "application/json" };
+  const current = { method: "POST", bodyMode: "raw", contentType: "application/merge-patch+json" };
+  const changes = compare(previous, current);
+  assert.deepEqual(changes.map((item) => item.severity), ["breaking", "breaking"]);
+  assert.ok(changes.every((item) => item.code === "body_changed"));
+});
