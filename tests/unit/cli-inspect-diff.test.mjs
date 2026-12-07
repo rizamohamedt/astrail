@@ -174,3 +174,9 @@ test("check multiple constraints by whether former values remain valid", () => {
   assert.equal(field({ multipleOf: 0.3 }, { multipleOf: 0.1 })[0].severity, "compatible");
   assert.equal(field({ multipleOf: 10 }, { multipleOf: 6 })[0].severity, "breaking");
 });
+
+test("request review when two input patterns cannot be ordered", () => {
+  const [change] = field({ pattern: "^[a-z]+$" }, { pattern: "^abc" });
+  assert.equal(change.severity, "review");
+  assert.match(change.message, /pattern/);
+});
