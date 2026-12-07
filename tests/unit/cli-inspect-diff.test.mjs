@@ -160,3 +160,11 @@ test("normalize numeric exclusive bounds across openapi versions", () => {
   assert.equal(field({ minimum: 1 }, old)[0].code, "bound_tightened");
   assert.equal(field(old, { minimum: 1 })[0].code, "bound_relaxed");
 });
+
+test("distinguish stricter size limits from removed minimum lengths", () => {
+  const changes = field({ minLength: 2, maxLength: 50 }, { maxLength: 10 });
+  assert.deepEqual(changes.map((c) => [c.code, c.severity]), [
+    ["bound_relaxed", "compatible"], ["bound_tightened", "breaking"],
+  ]);
+  assert.deepEqual(field({}, { minItems: 0 }), []);
+});
