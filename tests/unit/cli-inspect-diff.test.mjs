@@ -185,3 +185,10 @@ test("flag closing previously open nested objects", () => {
   assert.equal(field({ type: "object" }, { type: "object", additionalProperties: false })[0].severity, "breaking");
   assert.deepEqual(field({}, { additionalProperties: true }), []);
 });
+
+test("detect wire name and parameter source changes with stable argument names", () => {
+  const a = { "x-astrail-in": "query", "x-astrail-name": "pageSize" };
+  const b = { "x-astrail-in": "body", "x-astrail-name": "limit" };
+  assert.deepEqual(field(a, b).map((item) => item.before), ["query", "pageSize"]);
+  assert.equal(field(a, b).every((item) => item.severity === "breaking"), true);
+});
