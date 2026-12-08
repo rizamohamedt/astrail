@@ -57,3 +57,23 @@ A change in the generated interface from static to dynamic or back is breaking. 
 The `location` field starts with a route such as `POST /tickets`. A suffix such as `#/properties/rows/items/properties/title` points into that endpoint’s generated `inputSchema`. This example refers to the `title` field inside an item of the `rows` array. In field names, `~1` represents a slash and `~0` represents a tilde.
 
 Use `astrail inspect spec.yaml --json` to match a generated field to its wire name. The locations `#/mode` and `#/paths` refer to the interface mode and the full route set. Reports use the same locations for JSON and YAML inputs.
+
+## Set a release check
+
+```sh
+astrail diff released.yaml proposed.yaml --fail-on breaking --json > changes.json
+```
+
+Read the `summary` counts and the `changes` array even when the check exits with code 1. Each change has a classification in `severity`, a stable `code`, a `location`, and an explanation. Where applicable, `before` and `after` show the values. Additions can omit `before` and removals can omit `after`.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | The report passed the selected check. |
+| 1 | Lint found errors or strict-mode warnings, or the diff matched the selected threshold. |
+| 2 | The command could not read or compile the input, or an option was invalid. |
+
+Diff defaults to `--fail-on breaking`. Choose `any` for every reported change or `never` for an informational report. Input errors always exit 2. With `--json`, command errors go to stderr and completed reports go to stdout.
+
+## Understand the scope
+
+These checks compare the inputs and routes produced by Astrail’s local compiler. They cannot establish that an upstream API is reachable, that a real agent will choose a tool, or that response data remains compatible. A compacted body may hide deeper changes. Review its original schema separately. Some invalid documents stop compilation before lint can produce per-route findings.
