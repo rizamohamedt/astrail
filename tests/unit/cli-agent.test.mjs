@@ -53,3 +53,10 @@ test("restrict agent dry runs to commands that edit files", () => {
     assert.throws(() => parseAgentArgs([operation, ...args.slice(1), "--dry-run"]), /setup or remove/);
   }
 });
+
+test("validate server aliases before formatting toml table names", () => {
+  for (const id of ["", "api.name", "bad\\", "x]\n[a", "-foo"]) {
+    assert.throws(() => parseAgentArgs([...args, "--name=" + id]), /--name/);
+  }
+  assert.equal(parseAgentArgs([...args, "--name=My_API-v2"]).name, "My_API-v2");
+});
