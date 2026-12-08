@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { spawnSync } from "node:child_process";
+import { chmod, lstat, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { parseAgentArgs } from "../../bin/lib/agent-options.mjs";
+import { manageAgent } from "../../bin/lib/agent.mjs";
+import { saveConfig } from "../../bin/lib/agent-files.mjs";
+
+const args = ["setup", "--client", "claude", "--local", "Test API"];
+const server = parseAgentArgs(args);
+const run = (root, options = {}) => manageAgent({ ...server, ...options }, root);
+const agentUrl = new URL("../../bin/lib/agent.mjs", import.meta.url);
+const windows = process.platform === "win32";
+
+async function project(t) {
+  const root = await realpath(await mkdtemp(join(tmpdir(), "astrail-agent-")));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const dir = join(root, server.local);
+  await mkdir(dir);
+  await writeFile(join(dir, "server.cjs"), 'throw new Error("Do not run this server");');
+  await writeFile(join(dir, "astrail.json"), JSON.stringify({
+    format: "astrail-mcp-v1", name: "Notes API!", tools: [], endpoints: [],
+  }));
+  return root;
+}
+
+function invoke(cwd, args, env = {}) {
+  return spawnSync(process.execPath, ["--input-type=module", "-e",
+    `import { runAgent } from ${JSON.stringify(agentUrl.href)}; await runAgent(process.argv.slice(1));`, "--", ...args],
+  { cwd, encoding: "utf8", env: { ...process.env, ...env } });
+}
+
+test("require a supported explicit agent client", () => {
+  assert.throws(() => parseAgentArgs(["setup", "--local", "api"]), /--client/);
+  assert.throws(() => parseAgentArgs(["show", "--local", "api", "--client", "constructor"]), /--client/);
+});
