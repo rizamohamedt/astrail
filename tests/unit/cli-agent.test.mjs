@@ -78,3 +78,12 @@ test("show only the calculated server snippet without loading client settings", 
     mcpServers: { "notes-api": { type: "stdio", command: "node", args: [join(root, server.local, "server.cjs")] } },
   });
 });
+
+test("preview cursor setup without creating its configuration directory", async t => {
+  const root = await project(t);
+  const preview = await run(root, { client: "cursor", "dry-run": true });
+  assert.equal(preview.status, "would-add");
+  assert.equal(preview.file, ".cursor/mcp.json");
+  assert.ok(preview.snippet.mcpServers["notes-api"]);
+  await assert.rejects(lstat(join(root, ".cursor")), { code: "ENOENT" });
+});
