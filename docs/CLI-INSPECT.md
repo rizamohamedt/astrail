@@ -51,3 +51,9 @@ Put the baseline first. The comparison matches HTTP method and path. Moving a ro
 | `review` | Edited description, changed default, different base URL or replaced pattern |
 
 A change in the generated interface from static to dynamic or back is breaking. Use the same explicit `--mode` for both versions when your deployment already pins a mode. Version bumps alone and changes to the order of enum values do not count.
+
+## Locate a finding
+
+The `location` field starts with a route such as `POST /tickets`. A suffix such as `#/properties/rows/items/properties/title` points into that endpoint’s generated `inputSchema`. This example refers to the `title` field inside an item of the `rows` array. In field names, `~1` represents a slash and `~0` represents a tilde.
+
+Use `astrail inspect spec.yaml --json` to match a generated field to its wire name. The locations `#/mode` and `#/paths` refer to the interface mode and the full route set. Reports use the same locations for JSON and YAML inputs.
