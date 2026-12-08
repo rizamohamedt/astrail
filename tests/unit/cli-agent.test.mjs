@@ -47,3 +47,9 @@ test("reject ambiguous agent actions and repeated options", () => {
   assert.throws(() => parseAgentArgs([...args, "--client=cursor"]), /only once/);
   assert.throws(() => parseAgentArgs([...args, "--force"]), /Unknown option/);
 });
+
+test("restrict agent dry runs to commands that edit files", () => {
+  for (const operation of ["check", "show"]) {
+    assert.throws(() => parseAgentArgs([operation, ...args.slice(1), "--dry-run"]), /setup or remove/);
+  }
+});
