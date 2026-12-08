@@ -41,3 +41,9 @@ test("require a nonempty server directory for agent configuration", () => {
   assert.throws(() => parseAgentArgs(["setup", "--client", "vscode"]), /--local/);
   assert.throws(() => parseAgentArgs(["setup", "--client", "vscode", "--local", " "]), /--local/);
 });
+
+test("reject ambiguous agent actions and repeated options", () => {
+  assert.throws(() => parseAgentArgs([...args, "remove"]), /one agent action/);
+  assert.throws(() => parseAgentArgs([...args, "--client=cursor"]), /only once/);
+  assert.throws(() => parseAgentArgs([...args, "--force"]), /Unknown option/);
+});
