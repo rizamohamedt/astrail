@@ -36,3 +36,8 @@ test("require a supported explicit agent client", () => {
   assert.throws(() => parseAgentArgs(["setup", "--local", "api"]), /--client/);
   assert.throws(() => parseAgentArgs(["show", "--local", "api", "--client", "constructor"]), /--client/);
 });
+
+test("require a nonempty server directory for agent configuration", () => {
+  assert.throws(() => parseAgentArgs(["setup", "--client", "vscode"]), /--local/);
+  assert.throws(() => parseAgentArgs(["setup", "--client", "vscode", "--local", " "]), /--local/);
+});
