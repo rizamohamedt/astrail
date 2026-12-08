@@ -67,3 +67,14 @@ test("print client setup help without opening a project", () => {
   assert.match(result.stdout, /--client CLIENT/);
   assert.match(result.stdout, /--dry-run/);
 });
+
+test("show only the calculated server snippet without loading client settings", async t => {
+  const root = await project(t);
+  await writeFile(join(root, ".mcp.json"), "this is not valid JSON");
+  await writeFile(join(root, server.local, "mcp.json"), '{"command":"ignored"}');
+  const result = invoke(root, ["show", ...args.slice(1)]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), {
+    mcpServers: { "notes-api": { type: "stdio", command: "node", args: [join(root, server.local, "server.cjs")] } },
+  });
+});
