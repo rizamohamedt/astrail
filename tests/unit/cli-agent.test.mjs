@@ -60,3 +60,10 @@ test("validate server aliases before formatting toml table names", () => {
   }
   assert.equal(parseAgentArgs([...args, "--name=My_API-v2"]).name, "My_API-v2");
 });
+
+test("print client setup help without opening a project", () => {
+  const result = invoke(tmpdir(), ["--help"]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /--client CLIENT/);
+  assert.match(result.stdout, /--dry-run/);
+});
