@@ -160,3 +160,10 @@ test("remove only the requested alias and preserve a second registration", async
   assert.equal((await run(root, { action: "remove" })).status, "missing");
   assert.equal((await run(root, { action: "check", name: "secondary" })).status, "current");
 });
+
+test("refuse configuration writes from the home directory", async t => {
+  const root = await project(t);
+  const result = invoke(root, args, { HOME: root, USERPROFILE: root });
+  assert.match(result.stderr, /project directory/);
+  await assert.rejects(lstat(join(root, ".mcp.json")), { code: "ENOENT" });
+});
