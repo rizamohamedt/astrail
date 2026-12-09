@@ -132,3 +132,14 @@ test("report changed server settings without revealing existing values", async t
   await assert.rejects(run(root), /differ/);
   assert.equal(await readFile(path, "utf8"), text);
 });
+
+test("protect a modified server from agent removal", async t => {
+  const root = await project(t);
+  await run(root);
+  const path = join(root, ".mcp.json");
+  const config = JSON.parse(await readFile(path, "utf8"));
+  config.mcpServers["notes-api"].env = { FEATURE: "demo" };
+  await writeFile(path, JSON.stringify(config));
+  await assert.rejects(run(root, { action: "remove" }), /manually/);
+  assert.deepEqual(JSON.parse(await readFile(path, "utf8")), config);
+});
