@@ -143,3 +143,11 @@ test("protect a modified server from agent removal", async t => {
   await assert.rejects(run(root, { action: "remove" }), /manually/);
   assert.deepEqual(JSON.parse(await readFile(path, "utf8")), config);
 });
+
+test("preview agent removal and keep the file unchanged", async t => {
+  const root = await project(t);
+  await run(root);
+  const preview = await run(root, { action: "remove", "dry-run": true });
+  assert.equal(preview.status, "would-remove");
+  assert.equal((await run(root, { action: "check" })).status, "current");
+});
