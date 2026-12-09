@@ -167,3 +167,8 @@ test("refuse configuration writes from the home directory", async t => {
   assert.match(result.stderr, /project directory/);
   await assert.rejects(lstat(join(root, ".mcp.json")), { code: "ENOENT" });
 });
+
+test("reject a generated directory outside the current project", async t => {
+  const root = await project(t);
+  await assert.rejects(run(root, { local: dirname(root) }), /inside the project/);
+});
