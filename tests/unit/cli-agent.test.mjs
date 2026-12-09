@@ -172,3 +172,10 @@ test("reject a generated directory outside the current project", async t => {
   const root = await project(t);
   await assert.rejects(run(root, { local: dirname(root) }), /inside the project/);
 });
+
+test("reject missing local server entrypoints before editing any files", async t => {
+  const root = await project(t);
+  await rm(join(root, server.local, "server.cjs"));
+  await assert.rejects(run(root), /server\.cjs/);
+  await assert.rejects(lstat(join(root, ".mcp.json")), { code: "ENOENT" });
+});
