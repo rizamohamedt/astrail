@@ -151,3 +151,12 @@ test("preview agent removal and keep the file unchanged", async t => {
   assert.equal(preview.status, "would-remove");
   assert.equal((await run(root, { action: "check" })).status, "current");
 });
+
+test("remove only the requested alias and preserve a second registration", async t => {
+  const root = await project(t);
+  await run(root);
+  await run(root, { name: "secondary" });
+  assert.equal((await run(root, { action: "remove" })).status, "removed");
+  assert.equal((await run(root, { action: "remove" })).status, "missing");
+  assert.equal((await run(root, { action: "check", name: "secondary" })).status, "current");
+});
