@@ -107,3 +107,15 @@ test("leave a matching project entry untouched on repeated setup", async t => {
   assert.equal(before.ino, after.ino);
   assert.equal(before.mtimeMs, after.mtimeMs);
 });
+
+test("return a failing status from agent check until setup succeeds", async t => {
+  const root = await project(t);
+  const check = ["check", ...args.slice(1), "--json"];
+  const before = invoke(root, check);
+  assert.equal(before.status, 1);
+  assert.equal(JSON.parse(before.stdout).status, "missing");
+  assert.equal(invoke(root, [...args, "--json"]).status, 0);
+  const after = invoke(root, check);
+  assert.equal(after.status, 0, after.stderr);
+  assert.equal(JSON.parse(after.stdout).status, "current");
+});
