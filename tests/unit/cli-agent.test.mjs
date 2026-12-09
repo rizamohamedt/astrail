@@ -96,3 +96,14 @@ test("install a vscode stdio server under the servers key", async t => {
     servers: { project: { type: "stdio", command: "node", args: [join(root, server.local, "server.cjs")] } },
   });
 });
+
+test("leave a matching project entry untouched on repeated setup", async t => {
+  const root = await project(t);
+  await run(root);
+  const path = join(root, ".mcp.json");
+  const before = await lstat(path);
+  assert.equal((await run(root)).status, "current");
+  const after = await lstat(path);
+  assert.equal(before.ino, after.ino);
+  assert.equal(before.mtimeMs, after.mtimeMs);
+});
