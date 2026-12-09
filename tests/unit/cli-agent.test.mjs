@@ -119,3 +119,16 @@ test("return a failing status from agent check until setup succeeds", async t =>
   assert.equal(after.status, 0, after.stderr);
   assert.equal(JSON.parse(after.stdout).status, "current");
 });
+
+test("report changed server settings without revealing existing values", async t => {
+  const root = await project(t);
+  const path = join(root, ".mcp.json");
+  const text = JSON.stringify({ mcpServers: { "notes-api": { command: "custom-entrypoint" } } });
+  await writeFile(path, text);
+  const check = invoke(root, ["check", ...args.slice(1), "--json"]);
+  assert.equal(check.status, 1);
+  assert.equal(JSON.parse(check.stdout).status, "conflict");
+  assert.doesNotMatch(check.stdout + check.stderr, /custom-entrypoint/);
+  await assert.rejects(run(root), /differ/);
+  assert.equal(await readFile(path, "utf8"), text);
+});
