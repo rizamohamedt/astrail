@@ -87,3 +87,12 @@ test("preview cursor setup without creating its configuration directory", async 
   assert.ok(preview.snippet.mcpServers["notes-api"]);
   await assert.rejects(lstat(join(root, ".cursor")), { code: "ENOENT" });
 });
+
+test("install a vscode stdio server under the servers key", async t => {
+  const root = await project(t);
+  const result = await run(root, { client: "vscode", name: "project" });
+  assert.equal(result.status, "added");
+  assert.deepEqual(JSON.parse(await readFile(join(root, ".vscode/mcp.json"), "utf8")), {
+    servers: { project: { type: "stdio", command: "node", args: [join(root, server.local, "server.cjs")] } },
+  });
+});
