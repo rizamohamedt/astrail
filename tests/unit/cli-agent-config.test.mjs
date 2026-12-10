@@ -14,3 +14,8 @@ test("merge into an existing server map without reformatting unrelated records",
   assert.ok(next.endsWith('"n":1e+007}'));
   assert.deepEqual(JSON.parse(next).mcpServers.notes, entry);
 });
+
+test("add the server collection alongside preexisting project settings", () => {
+  const { next } = change('{"inputs": [{"name":"prompt","values":[1,2]}]}');
+  assert.deepEqual(JSON.parse(next), { inputs: [{ name: "prompt", values: [1, 2] }], ...snippet });
+});
