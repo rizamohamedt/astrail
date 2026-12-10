@@ -216,3 +216,12 @@ test("preserve existing unix permissions when replacing a config", { skip: windo
   await run(root);
   assert.equal((await lstat(path)).mode & 0o777, 0o640);
 });
+
+test("cancel stale project edits and remove the unused staging file", async t => {
+  const root = await project(t);
+  const path = join(root, ".mcp.json");
+  await writeFile(path, '{"recent":true}', { mode: 0o600 });
+  await assert.rejects(saveConfig(path, { text: "{}", mode: 0o600 }, "stale"), /changed during/);
+  assert.equal(await readFile(path, "utf8"), '{"recent":true}');
+  await assert.rejects(lstat(path + ".astrail.tmp"), { code: "ENOENT" });
+});
