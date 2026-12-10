@@ -225,3 +225,11 @@ test("cancel stale project edits and remove the unused staging file", async t =>
   assert.equal(await readFile(path, "utf8"), '{"recent":true}');
   await assert.rejects(lstat(path + ".astrail.tmp"), { code: "ENOENT" });
 });
+
+test("leave another in progress edit in place", async t => {
+  const root = await project(t);
+  const pending = join(root, ".mcp.json.astrail.tmp");
+  await writeFile(pending, "other change");
+  await assert.rejects(run(root), /in progress/);
+  assert.equal(await readFile(pending, "utf8"), "other change");
+});
