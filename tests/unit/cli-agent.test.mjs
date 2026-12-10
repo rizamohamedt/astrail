@@ -201,3 +201,9 @@ test("leave linked client configuration directories untouched", { skip: windows 
   await assert.rejects(run(root, { client: "cursor" }), /without links/);
   await assert.rejects(lstat(join(root, server.local, "mcp.json")), { code: "ENOENT" });
 });
+
+test("refuse to replace a symlinked configuration file", { skip: windows }, async t => {
+  const root = await project(t);
+  await symlink(join(root, server.local, "astrail.json"), join(root, ".mcp.json"));
+  await assert.rejects(run(root), /without links/);
+});
