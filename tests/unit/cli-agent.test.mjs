@@ -233,3 +233,12 @@ test("leave another in progress edit in place", async t => {
   await assert.rejects(run(root), /in progress/);
   assert.equal(await readFile(pending, "utf8"), "other change");
 });
+
+test("reuse the same portable project entry across claude code and copilot", async t => {
+  const root = await project(t);
+  const result = await run(root, { client: "copilot" });
+  assert.equal(result.file, ".mcp.json");
+  assert.equal((await run(root)).status, "current");
+  const parsed = JSON.parse(await readFile(join(root, ".mcp.json"), "utf8"));
+  assert.equal(parsed.mcpServers["notes-api"].type, "stdio");
+});
