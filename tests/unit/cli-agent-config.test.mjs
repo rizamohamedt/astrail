@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { planConfig, serverSnippet } from "../../bin/lib/agent-config.mjs";
+
+const snippet = serverSnippet("claude", "notes", "/example/server.cjs");
+const entry = snippet.mcpServers.notes;
+const change = (text, remove = false) => planConfig(text, "claude", "notes", snippet, remove);
+
+test("merge into an existing server map without reformatting unrelated records", () => {
+  const other = String.raw`"custom" : {"args" : [1, { "weird" : "}[],\\\"{" }], "limit" : 9007199254740993}`;
+  const before = `{"mcpServers" : {${other}}, "n":1e+007}`;
+  const { next } = change(before);
+  assert.ok(next.includes(other));
+  assert.ok(next.endsWith('"n":1e+007}'));
+  assert.deepEqual(JSON.parse(next).mcpServers.notes, entry);
+});
