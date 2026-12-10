@@ -207,3 +207,12 @@ test("refuse to replace a symlinked configuration file", { skip: windows }, asyn
   await symlink(join(root, server.local, "astrail.json"), join(root, ".mcp.json"));
   await assert.rejects(run(root), /without links/);
 });
+
+test("preserve existing unix permissions when replacing a config", { skip: windows }, async t => {
+  const root = await project(t);
+  const path = join(root, ".mcp.json");
+  await writeFile(path, "{}");
+  await chmod(path, 0o640);
+  await run(root);
+  assert.equal((await lstat(path)).mode & 0o777, 0o640);
+});
