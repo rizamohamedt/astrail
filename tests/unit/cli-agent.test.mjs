@@ -188,3 +188,9 @@ test("require a recognized generated manifest before enabling an agent", async t
   await writeFile(file, '{"name":"Notes","format":"unknown"}');
   await assert.rejects(run(root), /Invalid Astrail manifest/);
 });
+
+test("avoid following a linked parent of a local server", { skip: windows }, async t => {
+  const root = await project(t);
+  await symlink(root, join(root, "alias"));
+  await assert.rejects(run(root, { local: join("alias", server.local) }), /without links/);
+});
