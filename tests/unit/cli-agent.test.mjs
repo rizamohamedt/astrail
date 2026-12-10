@@ -194,3 +194,10 @@ test("avoid following a linked parent of a local server", { skip: windows }, asy
   await symlink(root, join(root, "alias"));
   await assert.rejects(run(root, { local: join("alias", server.local) }), /without links/);
 });
+
+test("leave linked client configuration directories untouched", { skip: windows }, async t => {
+  const root = await project(t);
+  await symlink(join(root, server.local), join(root, ".cursor"));
+  await assert.rejects(run(root, { client: "cursor" }), /without links/);
+  await assert.rejects(lstat(join(root, server.local, "mcp.json")), { code: "ENOENT" });
+});
