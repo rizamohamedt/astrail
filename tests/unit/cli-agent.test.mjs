@@ -179,3 +179,12 @@ test("reject missing local server entrypoints before editing any files", async t
   await assert.rejects(run(root), /server\.cjs/);
   await assert.rejects(lstat(join(root, ".mcp.json")), { code: "ENOENT" });
 });
+
+test("require a recognized generated manifest before enabling an agent", async t => {
+  const root = await project(t);
+  const file = join(root, server.local, "astrail.json");
+  await writeFile(file, "{");
+  await assert.rejects(run(root), /Invalid JSON/);
+  await writeFile(file, '{"name":"Notes","format":"unknown"}');
+  await assert.rejects(run(root), /Invalid Astrail manifest/);
+});
