@@ -19,3 +19,10 @@ test("add the server collection alongside preexisting project settings", () => {
   const { next } = change('{"inputs": [{"name":"prompt","values":[1,2]}]}');
   assert.deepEqual(JSON.parse(next), { inputs: [{ name: "prompt", values: [1, 2] }], ...snippet });
 });
+
+test("retain crlf endings and tabs for multiline configuration", () => {
+  const { next } = change('{\r\n\t"mcpServers": {}\r\n}\r\n');
+  assert.match(next, /\r\n\t\t"notes"/);
+  assert.doesNotMatch(next, /(?<!\r)\n/);
+  assert.deepEqual(JSON.parse(next), snippet);
+});
