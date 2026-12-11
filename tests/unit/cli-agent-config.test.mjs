@@ -65,3 +65,9 @@ test("detect existing entries regardless of json property order", () => {
   const text = '{"mcpServers":{"notes":{"args":["/example/server.cjs"],"command":"node","type":"stdio"}}}';
   assert.deepEqual(change(text), { state: "current", next: text });
 });
+
+test("quote server paths with spaces and backslashes in codex configuration", () => {
+  const path = "C:\\My Project\\server.cjs";
+  const toml = serverSnippet("codex", "test-notes", path);
+  assert.equal(toml, '[mcp_servers.test-notes]\ncommand = "node"\nargs = ["C:\\\\My Project\\\\server.cjs"]\n');
+});
