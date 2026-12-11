@@ -71,3 +71,11 @@ test("quote server paths with spaces and backslashes in codex configuration", ()
   const toml = serverSnippet("codex", "test-notes", path);
   assert.equal(toml, '[mcp_servers.test-notes]\ncommand = "node"\nargs = ["C:\\\\My Project\\\\server.cjs"]\n');
 });
+
+test("round trip a single codex table through setup check and removal", () => {
+  const toml = serverSnippet("codex", "notes", "/demo/server.cjs");
+  const plan = (text, remove) => planConfig(text, "codex", "notes", toml, remove);
+  assert.deepEqual(plan("", false), { state: "missing", next: toml });
+  assert.equal(plan(toml, false).state, "current");
+  assert.equal(plan(toml.replaceAll("\n", "\r\n"), true).next, "");
+});
