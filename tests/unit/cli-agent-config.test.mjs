@@ -26,3 +26,11 @@ test("retain crlf endings and tabs for multiline configuration", () => {
   assert.doesNotMatch(next, /(?<!\r)\n/);
   assert.deepEqual(JSON.parse(next), snippet);
 });
+
+test("reject json comments without including private content in errors", () => {
+  assert.throws(() => change('{// private\n"entry":42}'), error => {
+    assert.match(error.message, /agent show/);
+    assert.doesNotMatch(error.message, /private/);
+    return true;
+  });
+});
