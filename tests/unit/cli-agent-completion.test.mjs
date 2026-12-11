@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { spawnSync } from "node:child_process";
+import { completionScript } from "../../bin/lib/completion.mjs";
+
+function shell(t, name, args, sample) {
+  const script = completionScript([name]);
+  const result = spawnSync(name, args, { input: (name === "zsh" ? "compdef() { :; }\n" : "") + script + sample, encoding: "utf8" });
+  if (result.error?.code === "ENOENT") return t.skip(`${name} unavailable`);
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout.trim().split(/\s+/);
+}
+
+test("reject unsupported shell names and extra completion arguments", () => {
+  assert.throws(() => completionScript(["constructor"]), /Choose one shell/);
+  assert.throws(() => completionScript(["zsh", "fish"]), /Choose one shell/);
+  assert.match(completionScript(["--help"]), /bash\|zsh\|fish/);
+});
