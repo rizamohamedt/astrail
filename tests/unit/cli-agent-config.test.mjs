@@ -40,3 +40,11 @@ test("guard against replacing nonobject root and server values", () => {
     assert.throws(() => change(invalid), /object/);
   }
 });
+
+test("detect escaped duplicate names in edited json objects", () => {
+  for (const invalid of [
+    '{"mcpServers":{},"mcpServers":{}}',
+    '{"mcpServers":{"notes":{},"no\\u0074es":{}}}',
+    '{"mcpServers":{"notes":{"command":"custom","command":"node","type":"stdio","args":["/example/server.cjs"]}}}',
+  ]) assert.throws(() => change(invalid), /Duplicate JSON keys/);
+});
