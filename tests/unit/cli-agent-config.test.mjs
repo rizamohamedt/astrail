@@ -48,3 +48,15 @@ test("detect escaped duplicate names in edited json objects", () => {
     '{"mcpServers":{"notes":{"command":"custom","command":"node","type":"stdio","args":["/example/server.cjs"]}}}',
   ]) assert.throws(() => change(invalid), /Duplicate JSON keys/);
 });
+
+test("preserve valid json when deleting first middle last and sole server entries", () => {
+  const a = { first: { args: ["keep,me"] } };
+  const b = { last: { args: ["another"] } };
+  const n = snippet.mcpServers;
+  for (const mcpServers of [n, { ...n, ...a }, { ...a, ...n, ...b }, { ...a, ...n }]) {
+    const { next } = change(JSON.stringify({ mcpServers }, null, 4), true);
+    const remaining = { ...mcpServers };
+    delete remaining.notes;
+    assert.deepEqual(JSON.parse(next), { mcpServers: remaining });
+  }
+});
