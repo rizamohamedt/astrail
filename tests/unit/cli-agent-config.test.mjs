@@ -60,3 +60,8 @@ test("preserve valid json when deleting first middle last and sole server entrie
     assert.deepEqual(JSON.parse(next), { mcpServers: remaining });
   }
 });
+
+test("detect existing entries regardless of json property order", () => {
+  const text = '{"mcpServers":{"notes":{"args":["/example/server.cjs"],"command":"node","type":"stdio"}}}';
+  assert.deepEqual(change(text), { state: "current", next: text });
+});
