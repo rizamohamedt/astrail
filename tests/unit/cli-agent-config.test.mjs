@@ -34,3 +34,9 @@ test("reject json comments without including private content in errors", () => {
     return true;
   });
 });
+
+test("guard against replacing nonobject root and server values", () => {
+  for (const invalid of ["null", "[]", '{"mcpServers":[]}', '{"mcpServers":false}']) {
+    assert.throws(() => change(invalid), /object/);
+  }
+});
