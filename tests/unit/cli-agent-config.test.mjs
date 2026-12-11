@@ -79,3 +79,12 @@ test("round trip a single codex table through setup check and removal", () => {
   assert.equal(plan(toml, false).state, "current");
   assert.equal(plan(toml.replaceAll("\n", "\r\n"), true).next, "");
 });
+
+test("protect existing codex settings and hand edited tables from replacement", () => {
+  const toml = serverSnippet("codex", "notes", "/demo/server.cjs");
+  for (const existing of ['model = "custom"\n', toml + "enabled = false\n", "# keep\n" + toml]) {
+    for (const remove of [true, false]) {
+      assert.deepEqual(planConfig(existing, "codex", "notes", toml, remove), { state: "conflict" });
+    }
+  }
+});
