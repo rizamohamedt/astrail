@@ -59,3 +59,12 @@ test("distinguish zsh export format values from file arguments", t => {
   `);
   if (options) assert.deepEqual(options, ["--", "markdown", "openai", "anthropic", "gemini", "json", "csv", "files"]);
 });
+
+test("register fish option choices and file completion on the right subcommands", () => {
+  const script = completionScript(["fish"]);
+  assert.match(script, /from diff' -l fail-on -x -a 'breaking any never'/);
+  assert.match(script, /from call' -l input-file -r -F/);
+  assert.match(script, /from tools' -f -a example/);
+  assert.match(script, /from agent' -l client -x -a 'claude copilot cursor vscode codex'/);
+  assert.doesNotMatch(script, /from inspect' -l strict/);
+});
