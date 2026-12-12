@@ -16,3 +16,13 @@ test("reject unsupported shell names and extra completion arguments", () => {
   assert.throws(() => completionScript(["zsh", "fish"]), /Choose one shell/);
   assert.match(completionScript(["--help"]), /bash\|zsh\|fish/);
 });
+
+test("expose local and hosted commands in each shell script", () => {
+  for (const name of ["bash", "zsh", "fish"]) {
+    const text = completionScript([name]);
+    for (const command of ["init", "inspect", "lint", "diff", "test", "agent", "doctor", "connectors", "resume"]) {
+      assert.ok(text.includes(command), `${name} must offer ${command}`);
+    }
+    assert.ok(text.endsWith("\n"));
+  }
+});
