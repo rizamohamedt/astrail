@@ -21,3 +21,9 @@ Open the project in your client and review its prompts. The client needs `node` 
 | [`codex`](https://developers.openai.com/codex/mcp/) | `.codex/config.toml` | `mcp_servers` |
 
 For Copilot in VS Code, choose `copilot` for the portable format. The `vscode` option targets the legacy editor-managed format. Claude Code and Copilot share the same entry, so removing it affects both. Codex loads project settings in trusted projects.
+
+### Name the server
+
+Astrail converts the API title into an ID such as `notes-api`. Use `--name notes-dev` to choose a different ID and repeat it for later checks or removal.
+
+Run the command in your project directory with the generated server inside it. Astrail skips global configuration and refuses linked paths, the filesystem root and your home directory as a project root. The server argument is an absolute path on this machine. Check the path before sharing a configuration or moving the project.
