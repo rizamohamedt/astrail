@@ -26,3 +26,13 @@ test("expose local and hosted commands in each shell script", () => {
     assert.ok(text.endsWith("\n"));
   }
 });
+
+test("filter bash suggestions to match a partial top level command", t => {
+  const options = shell(t, "bash", ["--noprofile", "--norc"], `
+    COMP_WORDS=(astrail ins)
+    COMP_CWORD=1
+    _astrail
+    echo "\${COMPREPLY[@]}"
+  `);
+  if (options) assert.deepEqual(options, ["inspect"]);
+});
