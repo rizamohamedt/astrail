@@ -46,3 +46,16 @@ test("complete bash client choices after an agent option", t => {
   `);
   if (options) assert.deepEqual(options, ["claude", "copilot", "cursor", "codex"]);
 });
+
+test("distinguish zsh export format values from file arguments", t => {
+  const options = shell(t, "zsh", ["-f"], `
+    compadd() { echo "$@"; }
+    _files() { echo files; }
+    words=(astrail export --format "")
+    CURRENT=4
+    _astrail
+    words=(astrail export --out "")
+    _astrail
+  `);
+  if (options) assert.deepEqual(options, ["--", "markdown", "openai", "anthropic", "gemini", "json", "csv", "files"]);
+});
