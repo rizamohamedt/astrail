@@ -27,3 +27,11 @@ For Copilot in VS Code, choose `copilot` for the portable format. The `vscode` o
 Astrail converts the API title into an ID such as `notes-api`. Use `--name notes-dev` to choose a different ID and repeat it for later checks or removal.
 
 Run the command in your project directory with the generated server inside it. Astrail skips global configuration and refuses linked paths, the filesystem root and your home directory as a project root. The server argument is an absolute path on this machine. Check the path before sharing a configuration or moving the project.
+
+### Merge settings by hand
+
+```sh
+npx astrail agent show --client codex --local astrail-mcp
+```
+
+`show` prints a copyable JSON or TOML snippet without reading an existing client file. Use it for JSON with comments or trailing commas, a name conflict, or a Codex project with existing settings. Setup preserves unrelated entries in strict JSON files. Automated Codex edits require an empty file or an exact match for the single generated table.
