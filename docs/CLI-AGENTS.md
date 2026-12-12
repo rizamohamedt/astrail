@@ -9,3 +9,15 @@ npx astrail agent setup --client cursor --local astrail-mcp
 ```
 
 Open the project in your client and review its prompts. The client needs `node` on its path. Setup writes configuration only. It never starts the server or grants approval for operations.
+
+### Choose the client
+
+| `--client` | Project file | Server collection |
+| --- | --- | --- |
+| [`claude`](https://code.claude.com/docs/en/mcp) | `.mcp.json` | `mcpServers` |
+| [`copilot`](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) | `.mcp.json` | `mcpServers` |
+| [`cursor`](https://cursor.com/docs/context/mcp) | `.cursor/mcp.json` | `mcpServers` |
+| [`vscode`](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) | `.vscode/mcp.json` | `servers` |
+| [`codex`](https://developers.openai.com/codex/mcp/) | `.codex/config.toml` | `mcp_servers` |
+
+For Copilot in VS Code, choose `copilot` for the portable format. The `vscode` option targets the legacy editor-managed format. Claude Code and Copilot share the same entry, so removing it affects both. Codex loads project settings in trusted projects.
