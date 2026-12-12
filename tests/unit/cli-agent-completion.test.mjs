@@ -36,3 +36,13 @@ test("filter bash suggestions to match a partial top level command", t => {
   `);
   if (options) assert.deepEqual(options, ["inspect"]);
 });
+
+test("complete bash client choices after an agent option", t => {
+  const options = shell(t, "bash", ["--noprofile", "--norc"], `
+    COMP_WORDS=(astrail agent setup --client c)
+    COMP_CWORD=4
+    _astrail
+    echo "\${COMPREPLY[@]}"
+  `);
+  if (options) assert.deepEqual(options, ["claude", "copilot", "cursor", "codex"]);
+});
