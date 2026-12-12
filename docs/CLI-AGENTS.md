@@ -35,3 +35,11 @@ npx astrail agent show --client codex --local astrail-mcp
 ```
 
 `show` prints a copyable JSON or TOML snippet without reading an existing client file. Use it for JSON with comments or trailing commas, a name conflict, or a Codex project with existing settings. Setup preserves unrelated entries in strict JSON files. Automated Codex edits require an empty file or an exact match for the single generated table.
+
+### Verify a registration
+
+```sh
+npx astrail agent check --client cursor --local astrail-mcp --json
+```
+
+The check compares the expected entry with the selected file. It tests configuration only. Exit code `0` means `current`, `1` means `missing` or `conflict` and `2` indicates an input or file error. All four actions support `--json`. A successful command writes one result to stdout. Input and file errors go to stderr.
