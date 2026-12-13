@@ -43,3 +43,12 @@ npx astrail agent check --client cursor --local astrail-mcp --json
 ```
 
 The check compares the expected entry with the selected file. It tests configuration only. Exit code `0` means `current`, `1` means `missing` or `conflict` and `2` indicates an input or file error. All four actions support `--json`. A successful command writes one result to stdout. Input and file errors go to stderr.
+
+### Remove a registration
+
+```sh
+npx astrail agent remove --client cursor --local astrail-mcp --dry-run
+npx astrail agent remove --client cursor --local astrail-mcp
+```
+
+Remove the entry before deleting the generated server. Astrail compares the entire entry and refuses to remove a changed command, path or extra setting. An absent entry needs no action. The client file stays in place, even if it becomes empty.
