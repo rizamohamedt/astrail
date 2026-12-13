@@ -1,32 +1,111 @@
-# CLI and stdio bridge
+# Astrail CLI
 
-Run `node bin/astrail.mjs help` from the checkout. The root package is not published to npm.
+Generate a local MCP server from an OpenAPI 3.x file. You can inspect the tools, try a call, and connect an MCP client without setting up the dashboard.
 
-```bash
-export ASTRAIL_MCP_ENDPOINT='https://YOUR_HOST/api/mcp/YOUR_SERVER_ID'
-export ASTRAIL_API_KEY='YOUR_API_KEY'
-node bin/astrail.mjs status
-node bin/astrail.mjs tools list
-node bin/astrail.mjs tools describe TOOL_NAME
-node bin/astrail.mjs call TOOL_NAME --args '{"name":"example"}'
+## Install
+
+Use Node.js 22.18 or newer. With your own OpenAPI 3.x file, run the standalone CLI directly.
+
+```sh
+npx astrail-cli generate openapi.json
 ```
 
-`--args` requires a JSON object. Unknown options, missing option values, and malformed endpoint URLs fail before the request. Local HTTP endpoints are supported for development. URLs with embedded credentials are rejected; supply an API key through the environment or explicit option.
+For repeat use, install the package in your project. Try the included Notes example without making any API requests.
 
-## Saved configuration
+```sh
+npm install --save-dev astrail-cli
+npx astrail --version
+npx astrail generate node_modules/astrail-cli/openapi.json --dry-run
+```
 
-`login --endpoint URL --api-key KEY --workspace NAME` stores configuration in `$XDG_CONFIG_HOME/astrail/config.json`, or `~/.config/astrail/config.json`. The file contains the API key in plaintext with file mode 0600 on systems supporting Unix permissions; this is not an operating-system keychain. Environment variables or options override saved values. Use your operating system's access controls on Windows.
+The package is `astrail-cli` and its executable is `astrail`. An unrelated project owns the npm package named `astrail`. Use the shorter `npx astrail` command only after installing this CLI locally or running `npm ci` in the Astrail source checkout.
 
-`workspace use NAME` changes the stored workspace label. It does not provision a remote workspace or switch provider credentials automatically.
+To build a standalone package from source, run `npm run pack:cli` after `npm ci`. Install the resulting `.tgz` from `.tmp/` using `npm install --save-dev <path-to-tarball>`.
 
-## Stdio bridge
+## Generate and connect
 
-Run `node bin/astrail.mjs mcp`. Standard input and output carry one JSON-RPC message per line. Diagnostics go to standard error. Notifications retain their missing ID and never produce a reply. Request failures retain the caller's ID; upstream JSON-RPC error codes and data are preserved.
+```sh
+npx astrail generate openapi.json --dry-run
+npx astrail generate openapi.json
+npx astrail tools list --local astrail-mcp
+```
 
-The bridge reuses an initialization session header and negotiated protocol version. HTTP responses can be JSON or SSE, with bounded parsing and a 30-second request deadline. It reads matching responses from streams without waiting for the connection to close.
+No spec upload, model call or upstream request occurs during generation. The sample Notes API uses a fictional host. Use your own spec or a local API to test real calls.
 
-This is a sequential request/response bridge for Astrail endpoints. It does not implement concurrent calls, server-initiated requests, independent GET event streams, or automatic session reconnection. Use a full MCP client when those capabilities are required. A failed write is never retried automatically.
+| Output | Purpose |
+| --- | --- |
+| `astrail-mcp/astrail.json` | Review the operation map, server URLs, schemas and policies here. |
+| `astrail-mcp/server.cjs` | A standalone Node.js MCP server. Keep it next to the manifest. It communicates over standard input and output. |
+| `astrail-mcp/mcp.json` | Copy its `mcpServers` entry into a compatible client. The server path is absolute. Regenerate it after moving the directory. |
+
+For a client with a command field, use `node` and pass the absolute path to `server.cjs` as its single argument. The client launches the process and sends MCP requests. Starting the server in a terminal leaves it waiting for input.
+
+### Options
+
+| Option | Behavior |
+| --- | --- |
+| `-o, --out DIR` | Choose an output directory. The default is `astrail-mcp`. |
+| `--mode auto` | Generate a tool per operation through 30 enabled operations. Above that, expose a searchable catalog. |
+| `--mode static` | Always expose one tool per operation. |
+| `--mode dynamic` | Expose `list_api_endpoints`, `get_api_endpoint_schema` and `invoke_api_endpoint`. Use the returned `next_offset` as `offset` to page through the catalog. |
+| `--dry-run` | Preview names and policies without writing to disk. |
+| `--check` | Compare the three local files with the expected output without writing. Exit 1 for missing or outdated files. |
+| `--force` | Replace changed generated files in an existing Astrail directory. Back up manual edits first. Unrelated files are preserved. |
+| `--json` | Write a JSON result to stdout. Input and generation errors go to stderr as JSON with exit code 2. |
+
+Repeated generation with the same inputs and CLI build leaves matching files alone. Choose only one of `--dry-run`, `--check` and `--force`. For stdin, supply a dash in place of the file.
+
+```sh
+npx astrail generate - --dry-run --json < api.yaml
+npx astrail generate api.yaml -o ./tickets --mode dynamic
+npx astrail call list_api_endpoints --local ./tickets --query ticket --limit 5
+npx astrail generate api.yaml -o ./tickets --mode dynamic --check
+```
+
+### Calling tools
+
+```sh
+npx astrail status --local astrail-mcp
+npx astrail tools search --local astrail-mcp --query notes
+npx astrail call notes_create_note --local astrail-mcp --help
+```
+
+To try a read against your own Notes API, point the server at its base URL.
+
+```sh
+ASTRAIL_API_BASE_URL=http://127.0.0.1:3000 npx astrail call notes_list_notes --local astrail-mcp
+```
+
+Use `call TOOL --help` for a tool's fields. Camel case and underscores become hyphenated flags. For example, `pageSize` becomes `--page-size 5`. Give booleans an explicit `true` or `false`. Pass arrays and objects as JSON. Alternatively, supply all fields together with `--args '{"pageSize":5}'`. Use this form for names that collide with CLI options. A failed tool result with `isError: true` remains on stdout and sets exit code 1.
+
+### Local runtime limits
+
+- Use a single OpenAPI 3.x document. The local server handles GET, POST, PUT, PATCH and DELETE with path, query and JSON body arguments. Bundle external references first. Unsupported body formats and disabled operations are skipped with a warning. Custom cookie and header arguments are unsupported.
+- Check the server URLs before calling tools. `ASTRAIL_API_BASE_URL` overrides the spec for every operation. Use it for relative or templated server URLs. The server uses a 15-second request deadline and a 4 MiB response limit.
+- Reads default to allowed, writes to approval, and deletes to blocked. The `x-astrail-policy` extension can specify `allow`, `approval` or `block`. A blocked operation never runs. The local runtime also requires explicit operator approval for every non-GET request, including those marked `allow`.
+- To preapprove specific operations, set `ASTRAIL_APPROVED_TOOLS` to a comma-separated list of exact endpoint tool names in the server process environment. Restart the process to apply changes. Approval lasts for that process. In dynamic mode use the endpoint ID, never the name of the catalog tool.
+- Authenticated operations require a configured Astrail deployment. The standalone server does not use hosted credentials, handle OAuth or provide the hosted approval inbox.
+
+## Hosted endpoints
+
+```sh
+export ASTRAIL_MCP_ENDPOINT='https://YOUR_HOST/api/mcp/YOUR_SERVER_ID'
+export ASTRAIL_API_KEY='YOUR_API_KEY'
+npx astrail status
+npx astrail tools list
+npx astrail tools describe TOOL_NAME
+npx astrail call TOOL_NAME --help
+npx astrail call TOOL_NAME --args '{"name":"example"}'
+```
+
+Tool discovery follows each page of the catalog. Lists and searches show compact rows in a terminal. Pipe the output or use `tools list --json` for the full schemas. Local commands with `--local DIR` ignore the saved endpoint and reject hosted options.
+
+`login --endpoint URL --api-key KEY --workspace NAME` saves a plaintext API key in `$XDG_CONFIG_HOME/astrail/config.json` or `~/.config/astrail/config.json` with file mode 0600 on systems that support Unix permissions. Environment variables and flags override saved values. `workspace use NAME` changes only the stored label.
+
+## Hosted stdio bridge
+
+Run `npx astrail mcp` to relay one JSON-RPC message per line to an Astrail endpoint. The bridge preserves request IDs and upstream error codes, accepts JSON or SSE responses, and reuses the initialization session and negotiated protocol version. It processes requests sequentially with a 30-second deadline. For concurrent calls, server-initiated requests, independent GET event streams or automatic reconnection, use a full MCP client.
 
 ## Tests
 
-`npm run test:unit` tests argument parsing and transport edge cases without a server. `npm run smoke:cli` launches an isolated local HTTP fixture and exercises the actual CLI process, including notification and error handling. CI runs the unit suite on Node 22/24 on Linux and Windows.
+From a source checkout, `npm run test:cli` builds the package, verifies generation, installs a packed tarball offline and calls generated servers through an MCP client against a local HTTP fixture. `npm run smoke:cli` covers the hosted CLI with a separate local fixture.

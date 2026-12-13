@@ -75,14 +75,28 @@ These are integration ideas, not bundled end-to-end automations. Start with a sm
 
 ## Quick start
 
-Requires **Node.js 22.18+** and npm. No database, model API key, or account is needed for this example.
+### Generate a local MCP server
+
+Use Node.js 22.18+ and npm. Run the CLI with your own OpenAPI 3.x JSON or YAML file.
 
 ```bash
-git clone https://github.com/codewithriza/astrail.git
-cd astrail
-npm ci
-npm run demo:offline
+npx astrail-cli generate openapi.json
 ```
+
+Inside this checkout, try the included Notes example without an account, database or model key.
+
+```bash
+npm ci
+npx astrail generate examples/openapi-to-tools/openapi.json
+npx astrail tools list --local astrail-mcp
+npx astrail call notes_create_note --local astrail-mcp --help
+```
+
+The CLI writes a standalone Node.js server, its endpoint map and a client configuration into `astrail-mcp/`. Review the map in `astrail.json`, then copy the `mcpServers` entry in `mcp.json` into your MCP client. The sample host is fictional. Use your own spec or a test API for real calls.
+
+**Package name** — The executable is `astrail`. An unrelated project owns that name on npm. For repeat use in another project, install the [standalone CLI](docs/CLI.md#install) with `npm install --save-dev astrail-cli` before running `npx astrail generate openapi.json`.
+
+For a quick check of the dashboard's generation pipeline, run `npm run demo:offline`.
 
 ## See it in action
 
@@ -155,7 +169,7 @@ node bin/astrail.mjs status
 node bin/astrail.mjs tools list
 ```
 
-Use `node bin/astrail.mjs help` for calls, connector discovery, and the stdio bridge. See the [CLI guide](docs/CLI.md) for configuration and protocol limits. Public package releases are not yet available; run the CLI from this checkout.
+Use `npx astrail --help` for generation, tool calls, connector discovery and the stdio bridge. The [CLI guide](docs/CLI.md) covers local and hosted operation.
 
 ## Documentation
 
@@ -190,6 +204,7 @@ docs/                Setup and architecture guides
 
 ```bash
 npm test             # unit regressions and core smoke checks
+npm run test:cli     # pack, install offline and exercise a generated MCP server
 npm run check        # repository checks, lint, types, tests, and build
 ```
 
