@@ -110,7 +110,12 @@ try {
   await assert.rejects(run(["call", "search", "--page-size", "5"]), /Missing --query/);
   await assert.rejects(run(["call", "search", "--query", "abc", "--args", "{}"]), /either --args/);
   await assert.rejects(run(["call", "search", "--query", "abc", "--sort", "asc"]), /Unknown flag --sort/);
-  assert.equal(calls.length, 0, "Help and invalid flags must not call a tool.");
+  const template = JSON.parse(await run(["tools", "example", "search"]));
+  assert.deepEqual(template, { query: "example" });
+  const preview = JSON.parse(await run(["call", "search", "--input-file", "-", "--dry-run"], JSON.stringify(template)));
+  assert.deepEqual(preview, { executed: false, kind: "hosted", tool: "search" });
+  await assert.rejects(run(["call", "search", "--input", "{}", "--dry-run"]), /required/);
+  assert.equal(calls.length, 0, "Help, previews and invalid flags must not call a tool.");
   await run(["call", "search", "--query", "001", "--page-size=5", "--show-all", "false"]);
   assert.deepEqual(calls, [{ name: "search", arguments: { query: "001", pageSize: 5, show_all: false } }]);
   assert.match(await run(["call", "hello", "--args", '{"name":"Astrail"}']), /hello Astrail/);
