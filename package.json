@@ -10,7 +10,7 @@
     "build": "next build",
     "build:cli": "node scripts/build-cli.mjs",
     "pack:cli": "npm run build:cli && npm pack ./.tmp/cli --pack-destination .tmp",
-    "test:cli": "npm run build:cli && node scripts/test-generate.mjs && node scripts/smoke-cli-package.mjs",
+    "test:cli": "npm run build:cli && node scripts/test-generate.mjs && node scripts/smoke-cli-package.mjs && node scripts/smoke-cli-workflows.mjs",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "audit:prod": "npm audit --omit=dev --audit-level=moderate",
