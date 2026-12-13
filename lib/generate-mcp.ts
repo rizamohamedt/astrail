@@ -428,6 +428,7 @@ function buildInputSchema(
         "x-astrail-in": "body",
         "x-astrail-name": "body",
         "x-astrail-argument-name": bodyName,
+        "x-astrail-raw-body": true,
       };
       if (requestBody.required === true) required.push(bodyName);
     }
@@ -506,6 +507,8 @@ function jsonSchemaForParameter(parameter: Record<string, unknown>, name: string
 
   return {
     type: schema.type ?? "string",
+    ...Object.fromEntries(["minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf",
+      "minLength", "maxLength", "minItems", "maxItems"].filter((key) => typeof schema[key] === "number").map((key) => [key, schema[key]])),
     ...(schema.format ? { format: schema.format } : {}),
     ...(schema.enum ? { enum: schema.enum } : {}),
     ...(schema.items ? { items: schema.items } : {}),
