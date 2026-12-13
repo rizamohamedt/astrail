@@ -83,6 +83,23 @@ Use Node.js 22.18+ and npm. Run the CLI with your own OpenAPI 3.x JSON or YAML f
 npx astrail-cli generate openapi.json
 ```
 
+Starting without a spec? In a new project, install the CLI and try the entire Notes workflow locally.
+
+```bash
+npm install --save-dev astrail-cli
+npx astrail init
+npx astrail generate openapi.json
+npx astrail doctor --local astrail-mcp
+npx astrail test node_modules/astrail-cli/contracts.json
+```
+
+| Task | Command |
+| --- | --- |
+| [Review routes and check for breaking changes](docs/CLI-INSPECT.md) | `npx astrail diff before.yaml after.yaml` |
+| [Validate inputs without calling the API](docs/CLI.md#preview-a-tool-call) | `npx astrail call notes_create_note --local astrail-mcp --title Draft --dry-run` |
+| [Generate client settings](docs/CLI-AGENTS.md) | `npx astrail agent show --client codex --local astrail-mcp` |
+| [Export tool declarations and reference docs](docs/CLI-PROJECT.md) | `npx astrail export --local astrail-mcp --format markdown` |
+
 Inside this checkout, try the included Notes example without an account, database or model key.
 
 ```bash
