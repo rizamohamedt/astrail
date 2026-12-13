@@ -15,6 +15,9 @@ const manifest = {
   keywords: ["openapi", "mcp", "cli", "ai-agents"],
 };
 
+const guides = await Promise.all(["CLI", "CLI-PROJECT", "CLI-INSPECT", "CLI-AGENTS"].map(
+  name => readFile(join(root, "docs", name + ".md"), "utf8"),
+));
 const [compiler, server, operations] = await Promise.all([bundle("compiler.ts"), bundle("server.mjs"), bundle("operations.mjs")]);
 await rm(release, { recursive: true, force: true });
 await mkdir(join(release, "bin/lib"), { recursive: true });
@@ -24,7 +27,8 @@ for (const file of await readdir(join(root, "bin/lib"))) {
   if (file.endsWith(".mjs")) await copy("bin/lib/" + file);
 }
 await Promise.all([
-  copy("bin/astrail.mjs"), copy("LICENSE"), copy("NOTICE"), copy("docs/CLI.md", "README.md"),
+  copy("bin/astrail.mjs"), copy("LICENSE"), copy("NOTICE"),
+  writeFile(join(release, "README.md"), guides.join("\n")),
   copy("examples/openapi-to-tools/openapi.json", "openapi.json"),
   copy("examples/openapi-to-tools/contracts.json", "contracts.json"),
   writeFile(join(release, "package.json"), JSON.stringify(manifest, null, 2) + "\n"),
