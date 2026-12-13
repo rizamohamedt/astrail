@@ -25,6 +25,7 @@ __pycache__/
 
 # production
 /build
+/astrail-mcp/
 
 # misc
 .DS_Store
