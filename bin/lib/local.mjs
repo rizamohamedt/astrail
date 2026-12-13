@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { readManifest } from "./doctor-project.mjs";
+export { readManifest };
 
 // Release artifacts have no external dependencies. A checkout compiles from source
 // on demand, so edits are visible without rebuilding the CLI or the dashboard.
@@ -19,20 +20,6 @@ export async function serverSource() {
 }
 
 // Load data only. Never run code from the directory supplied to --local.
-export async function readManifest(dir) {
-  const path = join(dir, "astrail.json");
-  let manifest;
-  try {
-    manifest = JSON.parse(await readFile(path, "utf8"));
-  } catch (error) {
-    throw new Error(`Cannot read ${path}. Run astrail generate first. ${error.message}`);
-  }
-  if (manifest?.format !== "astrail-mcp-v1" || !Array.isArray(manifest.tools) || !Array.isArray(manifest.endpoints)) {
-    throw new Error(`Invalid Astrail manifest in ${path}. Run astrail generate to rebuild it.`);
-  }
-  return manifest;
-}
-
 export async function createLocalRpc(dir) {
   const manifest = await readManifest(dir);
   return async (method, params) => {
