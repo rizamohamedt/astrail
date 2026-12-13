@@ -11,7 +11,7 @@ const manifest = {
   description: "Generate a standalone MCP server from an OpenAPI file and call Astrail tools from a terminal.",
   homepage: "https://www.astrail.dev/",
   repository: { type: "git", url: "git+https://github.com/rizamohamedt/astrail.git" },
-  files: ["bin", "LICENSE", "NOTICE", "README.md", "openapi.json"],
+  files: ["bin", "LICENSE", "NOTICE", "README.md", "openapi.json", "contracts.json"],
   keywords: ["openapi", "mcp", "cli", "ai-agents"],
 };
 
@@ -26,6 +26,7 @@ for (const file of await readdir(join(root, "bin/lib"))) {
 await Promise.all([
   copy("bin/astrail.mjs"), copy("LICENSE"), copy("NOTICE"), copy("docs/CLI.md", "README.md"),
   copy("examples/openapi-to-tools/openapi.json", "openapi.json"),
+  copy("examples/openapi-to-tools/contracts.json", "contracts.json"),
   writeFile(join(release, "package.json"), JSON.stringify(manifest, null, 2) + "\n"),
   writeFile(join(release, "bin/runtime/compiler.cjs"), compiler),
   writeFile(join(release, "bin/runtime/server.cjs"), server),

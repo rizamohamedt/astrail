@@ -1,0 +1,26 @@
+{
+  "cases": [
+    {
+      "name": "list notes",
+      "tool": "notes_list_notes",
+      "expect": { "method": "GET", "path": "/notes", "policy": "allow", "requiresAuth": false }
+    },
+    {
+      "name": "create a note with a title",
+      "tool": "notes_create_note",
+      "arguments": { "title": "First draft" },
+      "expect": { "method": "POST", "policy": "approval" }
+    },
+    {
+      "name": "reject a missing title",
+      "tool": "notes_create_note",
+      "expect": { "valid": false }
+    },
+    {
+      "name": "block removal",
+      "tool": "notes_delete_note",
+      "arguments": { "id": "1" },
+      "expect": { "method": "DELETE", "policy": "block" }
+    }
+  ]
+}
