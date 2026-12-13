@@ -22,6 +22,21 @@ The package is `astrail-cli` and its executable is `astrail`. An unrelated proje
 
 To build a standalone package from source, run `npm run pack:cli` after `npm ci`. Install the resulting `.tgz` from `.tmp/` using `npm install --save-dev <path-to-tarball>`.
 
+## Try the whole workflow offline
+
+Start in an empty project with `astrail-cli` installed as a development dependency. The starter spec and the example test suite use the same tool names.
+
+```sh
+npx astrail init
+npx astrail inspect openapi.json
+npx astrail lint openapi.json --strict
+npx astrail generate openapi.json
+npx astrail doctor --local astrail-mcp
+npx astrail test node_modules/astrail-cli/contracts.json
+```
+
+Use `npx astrail help COMMAND` for command-specific help. For example, `npx astrail help diff` explains how to fail a build when the generated tool interface changes.
+
 ## Generate and connect
 
 ```sh
