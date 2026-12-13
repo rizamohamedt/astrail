@@ -93,6 +93,51 @@ ASTRAIL_API_BASE_URL=http://127.0.0.1:3000 npx astrail call notes_list_notes --l
 
 Use `call TOOL --help` for a tool's fields. Camel case and underscores become hyphenated flags. For example, `pageSize` becomes `--page-size 5`. Give booleans an explicit `true` or `false`. Pass arrays and objects as JSON. Alternatively, supply all fields together with `--args '{"pageSize":5}'`. Use this form for names that collide with CLI options. A failed tool result with `isError: true` remains on stdout and sets exit code 1.
 
+### Preview a tool call
+
+```sh
+npx astrail tools example notes_create_note --local astrail-mcp > input.json
+npx astrail call notes_create_note --local astrail-mcp --input-file input.json --dry-run
+```
+
+`tools example` prints a starter object for required arguments. Add `--all` to include optional fields. Edit these placeholders to match your data. The generator uses declared constants and enum members where available. Complex patterns, unions and relationships between fields can still require manual edits.
+
+Supply one input source per call. Choose typed fields, inline JSON via `--args` or `--input`, a file via `--input-file PATH`, or standard input via `--input-file -`. File and standard input accept a UTF-8 JSON object up to 4 MiB. Use the whole object for fields named `input`, `input_file` or `dry_run`.
+
+Local previews check arguments against the generated schema and report the mapped operation, policy and authentication requirement. A blocked operation can still be previewed. Hosted previews use tool discovery to check the advertised input schema. Neither preview invokes a tool. Remove `--dry-run` only when ready to make a real call.
+
+### Test tool contracts
+
+Write a JSON suite to check what agents can call after each change to your spec.
+
+```json
+{
+  "cases": [
+    {
+      "name": "creating a note needs approval",
+      "tool": "notes_create_note",
+      "arguments": { "title": "First draft" },
+      "expect": { "method": "POST", "path": "/notes", "policy": "approval" }
+    },
+    {
+      "name": "a title is required",
+      "tool": "notes_create_note",
+      "expect": { "valid": false }
+    }
+  ]
+}
+```
+
+```sh
+npx astrail test contracts.json --local astrail-mcp
+npx astrail test contracts.json --filter note --fail-fast --json
+npx astrail test contracts.json --junit > results.xml
+```
+
+Each case needs a unique name, a tool and at least one expectation. Cases expect valid arguments by default. A negative case with `"valid": false` succeeds only on an argument validation error. A missing tool always fails. Other assertions include `kind` (`operation` or `catalog`), `endpoint`, `requiresAuth`, `method`, `path` and `policy`. In dynamic mode use `invoke_api_endpoint` with `endpoint_id` and `arguments` inside the case arguments.
+
+The runner reads the manifest without launching the server or calling the API. It returns 0 for a passing suite, 1 for failed assertions and 2 for invalid input. Use `-` in place of the file to pipe a JSON suite to stdin.
+
 ### Local runtime limits
 
 - Use a single OpenAPI 3.x document. The local server handles GET, POST, PUT, PATCH and DELETE with path, query and JSON body arguments. Bundle external references first. Unsupported body formats and disabled operations are skipped with a warning. Custom cookie and header arguments are unsupported.
