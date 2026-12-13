@@ -52,3 +52,24 @@ npx astrail agent remove --client cursor --local astrail-mcp
 ```
 
 Remove the entry before deleting the generated server. Astrail compares the entire entry and refuses to remove a changed command, path or extra setting. An absent entry needs no action. The client file stays in place, even if it becomes empty.
+
+## Shell completion
+
+Use the command for your current shell with `astrail` on your path. These scripts suggest commands, flags and common values without contacting a server or editing your startup files.
+
+```bash
+source <(astrail completion bash)
+```
+
+In Zsh, initialize completion if your shell has not already done so.
+
+```zsh
+autoload -Uz compinit && compinit -D
+source <(astrail completion zsh)
+```
+
+In Fish, pipe the script into `source`.
+
+```fish
+astrail completion fish | source
+```
