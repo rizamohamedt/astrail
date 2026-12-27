@@ -4,7 +4,7 @@
 
 <p align="center"><strong>Turn APIs into agent tools. Control every call.</strong></p>
 
-<p align="center">Built by <a href="https://x.com/rizawastaken">Riza</a> and <a href="https://x.com/Aditya_Sinha03">Aditya</a>.</p>
+<p align="center">Built by <a href="https://x.com/rizamohamedt">Riza</a> and <a href="https://x.com/Aditya_Sinha03">Aditya</a>.</p>
 
 <p align="center">
   Open-source API-to-MCP generation and runtime.<br>
@@ -21,8 +21,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/codewithriza/astrail/actions/workflows/cloud-qa.yml"><img src="https://github.com/codewithriza/astrail/actions/workflows/cloud-qa.yml/badge.svg?branch=main&amp;event=push" alt="Cloud QA"></a>
-  <a href="https://github.com/codewithriza/astrail/actions/workflows/repository-quality.yml"><img src="https://github.com/codewithriza/astrail/actions/workflows/repository-quality.yml/badge.svg?branch=main&amp;event=push" alt="Repository quality"></a>
+  <a href="https://github.com/rizamohamedt/astrail/actions/workflows/cloud-qa.yml"><img src="https://github.com/rizamohamedt/astrail/actions/workflows/cloud-qa.yml/badge.svg?branch=main&amp;event=push" alt="Cloud QA"></a>
+  <a href="https://github.com/rizamohamedt/astrail/actions/workflows/repository-quality.yml"><img src="https://github.com/rizamohamedt/astrail/actions/workflows/repository-quality.yml/badge.svg?branch=main&amp;event=push" alt="Repository quality"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-a3f3ce" alt="MIT license"></a>
   <a href="#quick-start"><img src="https://img.shields.io/badge/Node.js-22.18%2B-5fae87" alt="Node.js 22.18 or newer"></a>
 </p>
@@ -237,8 +237,8 @@ Do not treat tool descriptions or approval metadata alone as an authorization bo
 
 Useful starting points are reproducible importer bugs, minimal OpenAPI fixtures, clearer setup instructions, and tests for provider edge cases. Start with the [contribution guide](CONTRIBUTING.md) and [roadmap](ROADMAP.md). Open a discussion before a large architectural change.
 
-- [Report a bug](https://github.com/codewithriza/astrail/issues/new?template=bug_report.yml)
-- [Propose an improvement](https://github.com/codewithriza/astrail/issues/new?template=feature_request.yml)
+- [Report a bug](https://github.com/rizamohamedt/astrail/issues/new?template=bug_report.yml)
+- [Propose an improvement](https://github.com/rizamohamedt/astrail/issues/new?template=feature_request.yml)
 - [Browse technical documentation](docs/README.md)
 
 ## Community and links
@@ -252,8 +252,8 @@ Built by **Riza and Aditya**. Follow us for Astrail updates and what we’re bui
 
 **Riza**
 
-[![X: rizawastaken](https://img.shields.io/badge/X-%40rizawastaken-111111?logo=x&logoColor=white)](https://x.com/rizawastaken)
-[![LinkedIn: codewithriza](https://img.shields.io/badge/LinkedIn-codewithriza-0A66C2)](https://www.linkedin.com/in/codewithriza/)
+[![X: rizamohamedt](https://img.shields.io/badge/X-%40rizamohamedt-111111?logo=x&logoColor=white)](https://x.com/rizamohamedt)
+[![LinkedIn: rizamohamed](https://img.shields.io/badge/LinkedIn-rizamohamed-0A66C2)](https://www.linkedin.com/in/rizamohamed)
 
 **Aditya**
 

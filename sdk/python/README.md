@@ -9,7 +9,7 @@ The public PyPI package is not published yet. For a server-specific client, use 
 To use the first-party runtime client directly from source:
 
 ```bash
-git clone https://github.com/codewithriza/astrail.git vendor/astrail
+git clone https://github.com/rizamohamedt/astrail.git vendor/astrail
 python -m pip install ./vendor/astrail/sdk/python
 ```
 

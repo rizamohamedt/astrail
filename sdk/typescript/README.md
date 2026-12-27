@@ -11,7 +11,7 @@ The public npm package is not published yet. For a server-specific client, use *
 To use the first-party runtime client directly from source:
 
 ```bash
-git clone https://github.com/codewithriza/astrail.git vendor/astrail
+git clone https://github.com/rizamohamedt/astrail.git vendor/astrail
 cd vendor/astrail/sdk/typescript
 npm install
 npm run build
