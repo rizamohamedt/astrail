@@ -44,6 +44,19 @@ test("invalid flags fail before a tool can run", () => {
   }
 });
 
+test("nullable flags still have to match the enum", () => {
+  const search = { name: "search", inputSchema: { properties: {
+    sort: { type: ["string", "null"], enum: ["asc", "desc"] },
+    limit: { type: "integer", nullable: true, enum: [10, null] },
+  } } };
+  const args = (sort, limit) => toolArguments(search, new Map([["sort", sort], ["limit", limit]]));
+
+  assert.throws(() => args("null", "10"), /--sort expects one of/);
+  assert.deepEqual(args("asc", "null"), { sort: "asc", limit: null });
+  assert.deepEqual(args("desc", "10"), { sort: "desc", limit: 10 });
+  assert.throws(() => args("asc", "20"), /--limit expects one of/);
+});
+
 test("ambiguous and reserved field names point users to --args", () => {
   const schema = { type: "string" };
   const colliding = { name: "test", inputSchema: { properties: {

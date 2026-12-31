@@ -62,9 +62,10 @@ export function callHelp(tool) {
 }
 
 function valueOf({ flag, type, nullable, property }, text) {
-  if (nullable && text === "null") return null;
   let value = text;
-  if (type !== "string") {
+  if (nullable && text === "null") {
+    value = null;
+  } else if (type !== "string") {
     const expected = type === "boolean" ? "true or false" : `a JSON ${type === "json" ? "value" : type}`;
     const invalid = () => new Error(`--${flag} expects ${expected}.`);
     try { value = JSON.parse(text); } catch { throw invalid(); }
